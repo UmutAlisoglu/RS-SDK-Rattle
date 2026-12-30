@@ -1,6 +1,10 @@
 from Prim.Native.Nat use ℕ
-from native.Bool use ltb
-from std.Bool use Bool, cond
+from native.Bool use eqb, leb, ltb
+from std.Bool use Bool, cond, false
+
+abbrev pub reply : Bool → ℕ → ℕ → ℕ → ℕ → Bool
+reply pending session expected source received =
+  cond pending (cond (eqb session source) (eqb expected received) false) false
 
 -- Outcome codes are part of the replay interface. A deadline event has
 -- no new observation, so it ends the wait before inspecting stale data.
@@ -9,3 +13,14 @@ decision accepted baseline observed present expired =
   cond accepted
     (cond expired 4 (cond (ltb baseline observed) 1 (cond present 0 2)))
     3
+
+-- 0 means invalid, 4 means all, 5 means show the quantity dialog.
+abbrev pub trade : ℕ → ℕ
+trade amount =
+  cond (eqb amount 0) 0
+    (cond (eqb amount 1) 1
+      (cond (eqb amount 5) 2
+        (cond (eqb amount 10) 3 (cond (leb 2147483647 amount) 4 5))))
+
+abbrev pub followup : Bool → ℕ → Bool
+followup accepted button = cond accepted (eqb button 5) false

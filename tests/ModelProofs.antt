@@ -1,0 +1,60 @@
+pub mod Model
+
+from Prim.Native.Nat use ℕ, ◌<◌, ◌≤◌
+from std.Bool use Bool, false, true
+from std.Path use refl, ◌≡◌
+from std.Logic use ◌≢◌
+from sdk.Model use decision, reply, trade, followup
+
+-- Quantify over arbitrary counts. This says nothing about who felled the tree.
+pub success_sound : (ok : Bool) (start current : ℕ) (present expired : Bool) →
+  decision ok start current present expired ≡ 1 →
+  (ok ≡ true) × (expired ≡ false) × (start < current)
+success_sound ok start current present expired h = grind
+
+pub gain_succeeds : (start current : ℕ) (present : Bool) →
+  start < current → decision true start current present false ≡ 1
+gain_succeeds start current present h = grind
+
+pub no_gain_waits : (start current : ℕ) →
+  current ≤ start → decision true start current true false ≡ 0
+no_gain_waits start current h = grind
+
+pub no_gain_lost : (start current : ℕ) →
+  current ≤ start → decision true start current false false ≡ 2
+no_gain_lost start current h = grind
+
+pub timeout : (start current : ℕ) (present : Bool) →
+  decision true start current present true ≡ 4
+timeout start current present = refl
+
+pub rejected : (start current : ℕ) (present expired : Bool) →
+  decision false start current present expired ≡ 3
+rejected start current present expired = refl
+
+pub valid_reply : (pending : Bool) (s i t j : ℕ) →
+  reply pending s i t j ≡ true → (pending ≡ true) × (s ≡ t) × (i ≡ j)
+valid_reply pending s i t j h = grind
+
+pub matching_reply : (s i : ℕ) → reply true s i s i ≡ true
+matching_reply s i = grind
+
+pub stale_session : (s i t : ℕ) → s ≢ t → reply true s i t i ≡ false
+stale_session s i t h = grind
+
+pub already_consumed : (s i t j : ℕ) → reply false s i t j ≡ false
+already_consumed s i t j = refl
+
+pub all_threshold : (n : ℕ) → trade n ≡ 4 → 2147483647 ≤ n
+all_threshold n h = grind
+
+pub no_second_packet_after_refusal : (n : ℕ) → followup false (trade n) ≡ false
+no_second_packet_after_refusal n = refl
+
+pub only_custom_amounts : (ok : Bool) (n : ℕ) → followup ok (trade n) ≡ true →
+  (ok ≡ true) × (0 < n) × (n < 2147483647) × (n ≢ 1) × (n ≢ 5) × (n ≢ 10)
+only_custom_amounts ok n h = grind
+
+pub accepted_custom_amounts : (n : ℕ) → 0 < n → n < 2147483647 →
+  n ≢ 1 → n ≢ 5 → n ≢ 10 → followup true (trade n) ≡ true
+accepted_custom_amounts n positive bounded one five ten = grind
