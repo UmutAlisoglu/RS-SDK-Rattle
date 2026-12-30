@@ -625,6 +625,72 @@
     }
   },
   {
+    "name": "sparse-slot",
+    "initial": {
+      "inventory": [],
+      "nearbyLocs": [
+        {
+          "id": 1276,
+          "x": 3200,
+          "z": 3201,
+          "name": "Tree"
+        }
+      ]
+    },
+    "reply": {
+      "success": true,
+      "message": "Dispatched"
+    },
+    "updates": [
+      {
+        "inventory": [
+          {
+            "id": 1511,
+            "name": "Oak logs",
+            "count": 1,
+            "slot": 27
+          },
+          {
+            "id": 1511,
+            "name": "Logs",
+            "count": 1,
+            "slot": 6
+          }
+        ],
+        "nearbyLocs": [
+          {
+            "id": 1276,
+            "x": 3200,
+            "z": 3201,
+            "name": "Tree"
+          }
+        ]
+      }
+    ],
+    "action": {
+      "type": "interactLoc",
+      "x": 3200,
+      "z": 3201,
+      "locId": 1276,
+      "optionIndex": 1,
+      "reason": "SDK"
+    },
+    "observed": [
+      true
+    ],
+    "deadline": null,
+    "outcome": {
+      "success": true,
+      "logs": {
+        "id": 1511,
+        "name": "Oak logs",
+        "count": 1,
+        "slot": 27
+      },
+      "message": "Chopped Tree"
+    }
+  },
+  {
     "name": "prefer-reachable",
     "initial": {
       "inventory": [

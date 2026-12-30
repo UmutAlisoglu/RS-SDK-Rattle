@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { createInterface } from "node:readline";
 import { resolve } from "node:path";
-import { frame, snapshot } from "./frames.mjs";
+import { frame, snapshot } from "../tools/frames.mjs";
 import traces from "./traces.json" with { type: "json" };
 
 const binary = resolve(process.argv[2] ?? "bazel-bin/replay/replay");
@@ -62,20 +62,17 @@ async function exercise(trace) {
           if (msg.type === "sdk_connected") {
             assert(msg.success);
           } else if (msg.type === "sdk_state") {
-            send([...(first ? [session, id] : ["state"]), ...snapshot(msg.state)]);
+            send([...(first ? [session, id, username] : ["state"]), ...snapshot(msg.state)]);
             first = false;
           } else if (msg.type === "sdk_action_result") {
-            send(["reply", session, Number(msg.actionId), Number(msg.result.success), msg.result.message]);
+            send(["reply", session, msg.actionId, Number(msg.result.success), msg.result.message]);
           } else throw new Error("unexpected message");
         } catch (error) { reject(error); }
       };
       const lines = createInterface({input: child.stdout});
       lines.on("line", line => {
         output.push(line);
-        if (!line.startsWith("interactLoc ")) return;
-        const [type, x, z, locId, optionIndex, reason] = line.split(" ");
-        socket.send(JSON.stringify({type: "sdk_action", username, actionId: String(id),
-          action: {type, x: +x, z: +z, locId: +locId, optionIndex: +optionIndex, reason}}));
+        if (line.startsWith("{")) socket.send(line);
       });
       child.on("close", code => code === 0 ? done() : reject(new Error("driver exit " + code)));
     });

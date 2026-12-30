@@ -4,6 +4,8 @@ rattle_binary(
     name = "replay",
     deps = [
         "//sdk:chop",
+        "//state",
+        "//wire",
         "@rattle//library/std",
     ],
 )

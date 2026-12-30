@@ -1,7 +1,7 @@
 name: Offline SDK checks
 on:
   push:
-    branches: [main, 'codex/**']
+    branches: [main]
   pull_request:
 permissions:
   contents: read
@@ -25,22 +25,24 @@ jobs:
         run: |
           git init rs-sdk
           git -C rs-sdk sparse-checkout init --cone
-          git -C rs-sdk sparse-checkout set sdk server/vendor/rsmod-pathfinder
+          git -C rs-sdk sparse-checkout set sdk server/vendor/rsmod-pathfinder server/gateway server/engine/src/util
           git -C rs-sdk fetch --filter=blob:none --depth=1 https://github.com/MaxBittker/rs-sdk.git "$(node -p "require('./project/upstreams.json')['MaxBittker/rs-sdk']")"
           git -C rs-sdk checkout --detach FETCH_HEAD
       - name: Compare original SDK with saved traces
         working-directory: project
         run: |
           bun tests/reference.mjs
+          bun tests/wire-reference.mjs
+          bun tests/state-reference.mjs
           node tools/inventory.mjs
       - name: Run rustc compatibility smoke (no proofs)
         working-directory: project
-        run: node tests/smoke.mjs
+        run: node tests/smoke.mjs --upstream
 
   analysis:
-    name: Bazel target analysis (no compilation)
+    name: Bazel analysis and AnTT model proofs
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:
@@ -55,4 +57,12 @@ jobs:
           echo "$RUNNER_TEMP/tools/node_modules/.bin" >> "$GITHUB_PATH"
       - name: Analyze checked targets
         working-directory: project
-        run: bazel build --nobuild //sdk:chop //sdk:chop_test //replay:replay
+        run: bazel build --nobuild //sdk:chop //sdk:chop_test //replay:replay //tests/wire:wire_cases //tests/state:state_cases
+      - name: Build both pinned AnTT checkers
+        working-directory: rattle/antt
+        run: |
+          rustup toolchain install
+          cargo build --locked -p antt -p antt-core --jobs 4
+      - name: Recheck the model with both kernels
+        working-directory: project
+        run: bash tools/check-model.sh --recheck

@@ -18,7 +18,7 @@ export function frame(fields) {
 export function snapshot({inventory, nearbyLocs}) {
   assert(inventory.length <= 28 && nearbyLocs.length <= 4096);
   return [
-    inventory.length, ...inventory.flatMap(i => [i.name, i.count]),
+    inventory.length, ...inventory.flatMap(i => [i.slot, i.name, i.count]),
     nearbyLocs.length, ...nearbyLocs.flatMap(l => [l.id, l.x, l.z, l.name, Number(l.reachable !== false)])
   ];
 }

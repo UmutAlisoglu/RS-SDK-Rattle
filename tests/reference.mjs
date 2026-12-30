@@ -37,6 +37,7 @@ const scenarios = [
   ["replacement", start, yes, [state(3, [{...tree, id: 99}])]],
   ["lost-before-gain", start, yes, [state(3, []), state(4)]],
   ["zero-to-one", state([]), yes, [state(1)]],
+  ["sparse-slot", state([]), yes, [state([logs(1, "Oak logs", 27), logs(1, "Logs", 6)])]],
   ["prefer-reachable", state(3, [{...tree, reachable: false}, other]), yes, [state(4, [other])]],
   ["fallback-unreachable", state(3, [{...tree, reachable: false}]), no, []],
   ["case-stack-and-slots", state([logs(2), logs(1, "Oak LOGS", 1)]), yes, [

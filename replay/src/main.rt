@@ -4,19 +4,7 @@
 
 use chop::{decide, matches_reply, GAINED, LOST, REJECTED, TIMED_OUT, WAIT};
 
-struct Location {
-    id: u32,
-    x: u32,
-    z: u32,
-    name: String,
-    reachable: bool,
-}
-
-struct World {
-    logs: u64,
-    first_log: usize,
-    locations: Vec<Location>,
-}
+use state::{Item, Location, World};
 
 struct Input;
 
@@ -33,28 +21,21 @@ fn number(args: &mut Input) -> u32 {
     args.next().unwrap().parse::<u32>().unwrap()
 }
 
-// A snapshot encodes inventory length, (name, quantity) pairs, location
+// A snapshot encodes inventory length, (slot, name, quantity) triples, location
 // length, then (id, x, z, name, reachable) tuples.
 fn snapshot(args: &mut Input) -> World {
     let count = number(args);
     assert!(count <= 28);
-    let mut logs = 0u64;
-    let mut first_log = 28;
-    for i in 0..count {
+    let mut world = World::empty();
+    for _ in 0..count {
+        let slot = number(args);
         let name = args.next().unwrap();
-        let quantity = number(args);
-        if name.to_ascii_lowercase().contains("logs") {
-            if first_log == 28 {
-                first_log = i as usize;
-            }
-            logs += quantity as u64;
-        }
+        world.inventory.push(Item { slot, name, count: number(args) });
     }
     let size = number(args);
     assert!(size <= 4096);
-    let mut locations = Vec::new();
     for _ in 0..size {
-        locations.push(Location {
+        world.locations.push(Location {
             id: number(args),
             x: number(args),
             z: number(args),
@@ -62,44 +43,32 @@ fn snapshot(args: &mut Input) -> World {
             reachable: number(args) != 0,
         });
     }
-    World { logs, first_log, locations }
+    world
 }
 
-fn target(world: &World) -> Option<&Location> {
-    let mut fallback = None;
-    for loc in &world.locations {
-        if loc.name.eq_ignore_ascii_case("tree") {
-            if loc.reachable { return Some(loc); }
-            if fallback.is_none() { fallback = Some(loc); }
-        }
-    }
-    fallback
-}
-
-fn contains(world: &World, tree: &Location) -> bool {
-    for loc in &world.locations {
-        if loc.id == tree.id && loc.x == tree.x && loc.z == tree.z {
-            return true;
-        }
-    }
-    false
+fn observe(world: &World, tree: &Location) -> (u64, bool, Option<u32>) {
+    let present = world.location(tree.x, tree.z, tree.id).is_some();
+    (world.count_inventory("logs"), present, world.first_inventory("logs").map(|item| item.slot))
 }
 
 fn main() {
     let mut args = Input;
     let session = number(&mut args) as u64;
     let id = number(&mut args) as u64;
+    let username = args.next().unwrap();
     let initial = snapshot(&mut args);
-    let tree = match target(&initial) {
+    let tree = match initial.plain_tree() {
         Some(loc) => loc,
         None => {
             println!("failure No tree found");
             return;
         }
     };
-    println!("interactLoc {} {} {} 1 SDK", tree.x, tree.z, tree.id);
+    let action = wire::interact_loc(tree.x, tree.z, tree.id, 1);
+    println!("{}", action.request(&username, &id.to_string(), 60000, false).unwrap());
     let mut pending = true;
-    let mut current = (initial.logs, true, initial.first_log);
+    let mut current = observe(&initial, tree);
+    let baseline = current.0;
     while let Some(event) = args.next() {
         let mut accepted = true;
         let mut reason = String::new();
@@ -107,10 +76,11 @@ fn main() {
         match event.as_str() {
             "reply" => {
                 let source = number(&mut args) as u64;
-                let received = number(&mut args) as u64;
+                let raw_id = args.next().unwrap();
+                let received = raw_id.parse::<u64>();
                 let ok = number(&mut args) != 0;
                 reason = args.next().unwrap();
-                if !matches_reply(pending, session, id, source, received) {
+                if raw_id != id.to_string() || !matches_reply(pending, session, id, source, received.unwrap()) {
                     println!("ignored");
                     continue;
                 }
@@ -119,16 +89,23 @@ fn main() {
             }
             "state" => {
                 let world = snapshot(&mut args);
-                current = (world.logs, contains(&world, tree), world.first_log);
+                current = observe(&world, tree);
                 if pending { continue; }
             }
             "deadline" => {
                 assert!(!pending);
                 expired = true;
             }
+            "dispatch_deadline" => {
+                if pending {
+                    println!("failure Action timed out: interactLoc");
+                    return;
+                }
+                continue;
+            }
             _ => panic!("unknown replay event"),
         }
-        let status = decide(accepted, initial.logs, current.0, current.1, expired);
+        let status = decide(accepted, baseline, current.0, current.1, expired);
         match status {
             WAIT => {
                 if event == "reply" {
@@ -142,7 +119,7 @@ fn main() {
                 return;
             }
             GAINED => {
-                println!("success {} Chopped {}", current.2, tree.name);
+                println!("success {} Chopped {}", current.2.unwrap(), tree.name);
                 return;
             }
             LOST => {
