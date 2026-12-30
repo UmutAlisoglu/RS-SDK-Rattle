@@ -1,0 +1,257 @@
+//! Typed subset of the gateway state. Keep server slots distinct from vector offsets.
+#![dialect(Rust)]
+
+pub struct Item {
+    pub slot: u32,
+    pub name: String,
+    pub count: u32,
+}
+
+pub struct Skill {
+    pub name: String,
+    pub base_level: u32,
+    pub experience: u32,
+}
+
+pub struct Npc {
+    pub index: u32,
+    pub name: String,
+    pub reachable: bool,
+}
+
+pub struct Location {
+    pub id: u32,
+    pub x: u32,
+    pub z: u32,
+    pub name: String,
+    pub reachable: bool,
+}
+
+pub struct World {
+    pub tick: u32,
+    pub player: Option<(u32, u32)>,
+    pub skills: Vec<Skill>,
+    pub inventory: Vec<Item>,
+    pub equipment: Vec<Item>,
+    pub bank: Vec<Item>,
+    pub bank_open: bool,
+    pub dialog_open: bool,
+    pub prayers: Vec<bool>,
+    pub npcs: Vec<Npc>,
+    pub locations: Vec<Location>,
+}
+
+fn at(items: &[Item], slot: u32) -> Option<&Item> {
+    for item in items {
+        if item.slot == slot { return Some(item); }
+    }
+    None
+}
+
+// Literal ASCII matching only. The order of ties is the order in the snapshot.
+fn includes(name: &str, query: &str) -> bool {
+    name.to_ascii_lowercase().contains(query.to_ascii_lowercase().as_str())
+}
+
+fn shortest<'a>(items: &'a [Item], query: &str) -> Option<&'a Item> {
+    let mut best = None;
+    let mut length = usize::MAX;
+    for item in items {
+        if item.name.len() < length && includes(&item.name, query) {
+            length = item.name.len();
+            best = Some(item);
+        }
+    }
+    best
+}
+
+impl World {
+    pub fn empty() -> Self {
+        Self {
+            tick: 0, player: None, skills: Vec::new(), inventory: Vec::new(),
+            equipment: Vec::new(), bank: Vec::new(), bank_open: false,
+            dialog_open: false, prayers: Vec::new(), npcs: Vec::new(), locations: Vec::new(),
+        }
+    }
+
+    pub fn inventory_item(&self, slot: u32) -> Option<&Item> { at(&self.inventory, slot) }
+    pub fn equipment_item(&self, slot: u32) -> Option<&Item> { at(&self.equipment, slot) }
+    pub fn bank_item(&self, slot: u32) -> Option<&Item> {
+        if self.bank_open { at(&self.bank, slot) } else { None }
+    }
+
+    pub fn find_inventory(&self, name: &str) -> Option<&Item> { shortest(&self.inventory, name) }
+    pub fn find_equipment(&self, name: &str) -> Option<&Item> { shortest(&self.equipment, name) }
+    pub fn find_bank(&self, name: &str) -> Option<&Item> {
+        if self.bank_open { shortest(&self.bank, name) } else { None }
+    }
+
+    pub fn count_inventory(&self, name: &str) -> u64 {
+        let mut total = 0u64;
+        for item in &self.inventory {
+            if includes(&item.name, name) { total += item.count as u64; }
+        }
+        total
+    }
+
+    pub fn first_inventory(&self, name: &str) -> Option<&Item> {
+        for item in &self.inventory {
+            if includes(&item.name, name) { return Some(item); }
+        }
+        None
+    }
+
+    pub fn skill(&self, name: &str) -> Option<&Skill> {
+        let query = name.trim();
+        let hp = query.eq_ignore_ascii_case("hp") || query.eq_ignore_ascii_case("hitpoint");
+        for skill in &self.skills {
+            if skill.name.eq_ignore_ascii_case(if hp { "hitpoints" } else { query }) {
+                return Some(skill);
+            }
+        }
+        None
+    }
+
+    pub fn xp(&self, name: &str) -> Option<u32> {
+        self.skill(name).map(|s| s.experience)
+    }
+
+    pub fn prayer_active(&self, index: usize) -> bool {
+        self.prayers.get(index).copied().unwrap_or(false)
+    }
+
+    pub fn npc(&self, index: u32) -> Option<&Npc> {
+        for npc in &self.npcs {
+            if npc.index == index { return Some(npc); }
+        }
+        None
+    }
+
+    pub fn find_npc(&self, name: &str, exact: bool, require_reachable: bool) -> Option<&Npc> {
+        let mut best: Option<&Npc> = None;
+        for npc in &self.npcs {
+            if require_reachable && !npc.reachable { continue; }
+            if exact {
+                if !npc.name.eq_ignore_ascii_case(name) { continue; }
+            } else if !includes(&npc.name, name) { continue; }
+            if let Some(old) = best {
+                if old.reachable && !npc.reachable { continue; }
+                if old.reachable == npc.reachable && old.name.len() <= npc.name.len() { continue; }
+            }
+            best = Some(npc);
+        }
+        best
+    }
+
+    pub fn location(&self, x: u32, z: u32, id: u32) -> Option<&Location> {
+        for loc in &self.locations {
+            if loc.id == id && loc.x == x && loc.z == z { return Some(loc); }
+        }
+        None
+    }
+
+    pub fn plain_tree(&self) -> Option<&Location> {
+        let mut fallback = None;
+        for loc in &self.locations {
+            if loc.name.eq_ignore_ascii_case("tree") {
+                if loc.reachable { return Some(loc); }
+                if fallback.is_none() { fallback = Some(loc); }
+            }
+        }
+        fallback
+    }
+}
+
+pub enum Condition {
+    Ticks(u32),
+    SkillLevel(String, u32),
+    Inventory(String),
+    DialogClosed,
+    Idle,
+}
+
+/// Each Arm starts one timer. Keep leaves its deadline unchanged. A terminal
+/// event consumes the subscription in the driver. Supply observations in order.
+pub enum Poll {
+    Arm(u64),
+    Keep,
+    Done(u32),
+    Empty,
+    MissingPlayer,
+    MissingState,
+}
+
+pub struct Wait {
+    condition: Condition,
+    origin: Option<(u32, u32)>,
+    first_tick: u32,
+    observations: u64,
+    timeout_ms: Option<u32>,
+}
+
+impl Wait {
+    pub fn new(condition: Condition, timeout_ms: Option<u32>) -> Self {
+        Self { condition, origin: None, first_tick: 0, observations: 0, timeout_ms }
+    }
+
+    // First call takes the current snapshot, including None if none is available.
+    pub fn poll(&mut self, snapshot: Option<&World>) -> Poll {
+        let initial = self.observations == 0;
+        self.observations += 1;
+        let mut arm = initial;
+        let ms = match &self.condition {
+            Condition::Ticks(n) => {
+                if initial {
+                    match snapshot {
+                        Some(world) => self.first_tick = world.tick,
+                        None => return Poll::MissingState,
+                    }
+                }
+                if let Some(world) = snapshot {
+                    if world.tick as u64 >= self.first_tick as u64 + *n as u64 {
+                        return Poll::Done(world.tick);
+                    }
+                }
+                if initial { return Poll::Arm(*n as u64 * 1000 + 5000); }
+                return Poll::Keep;
+            }
+            Condition::SkillLevel(name, level) => {
+                if let Some(world) = snapshot {
+                    for skill in &world.skills {
+                        if skill.name.eq_ignore_ascii_case(name) {
+                            if skill.base_level >= *level { return Poll::Done(skill.base_level); }
+                            break;
+                        }
+                    }
+                }
+                60000
+            }
+            Condition::Inventory(name) => {
+                if let Some(world) = snapshot {
+                    if let Some(item) = world.first_inventory(name) { return Poll::Done(item.slot); }
+                }
+                30000
+            }
+            Condition::DialogClosed => {
+                if let Some(world) = snapshot {
+                    if !world.dialog_open { return Poll::Empty; }
+                }
+                30000
+            }
+            Condition::Idle => {
+                let player = snapshot.and_then(|world| world.player);
+                if initial {
+                    if player.is_none() { return Poll::MissingPlayer; }
+                    self.origin = player;
+                } else {
+                    if player == self.origin { return Poll::Empty; }
+                    // waitForStateChange ends on the first update, then
+                    // waitForCondition gets a fresh timeout exactly once.
+                    arm = self.observations == 2;
+                }
+                10000
+            }
+        };
+        if arm { Poll::Arm(self.timeout_ms.unwrap_or(ms) as u64) } else { Poll::Keep }
+    }
+}

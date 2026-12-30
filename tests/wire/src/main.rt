@@ -1,0 +1,95 @@
+//! Same calls as tests/wire-reference.mjs, with SDK defaults explicit.
+#![dialect(Rust)]
+
+use wire::*;
+
+fn send(action: Action) {
+    println!("{}", action.json());
+}
+
+fn basic() {
+    send(wait(1));
+    send(wait(7));
+    send(talk_to_npc(23));
+    send(interact_npc(42, 3));
+    send(interact_player(20, 2, None));
+    send(interact_player(9, 3, Some(false)));
+    send(click_dialog(0));
+    send(guarded_dialog(3, "p1", 55));
+    send(click_component(401));
+    send(click_option(721, 1, Some(0)));
+    send(accept_design());
+    send(randomize_design());
+    send(walk(3200, 3201, true));
+    send(walk(10, 11, false));
+    send(use_item(7, 1, None));
+    send(use_item(3, 5, Some(3322)));
+    send(use_equipment(9, 1));
+    send(drop_item(27));
+    send(pickup(30, 50, 995));
+    send(interact_loc(20, 40, 1276, 1));
+    send(shop_buy(4, 10));
+    send(shop_sell(6, 1));
+    send(close_shop());
+    send(close_modal());
+}
+
+fn advanced() {
+    send(combat_style(2));
+    send(special_attack(false));
+    send(use_item_on_item(7, 3));
+    send(use_item_on_loc(27, 8, 9, 302));
+    send(use_item_on_npc(9, 233));
+    send(say("oak \"tree\" \\ test\n\t🌳\0"));
+    send(private_message("Ada", "Hi"));
+    send(spell_on_npc(45, 1152));
+    send(spell_on_player(8, 1152));
+    send(spell_on_item(1, 1155));
+    send(spell_on_ground(41, 52, 995, 1168));
+    send(spell_on_loc(45, 54, 276, 1152));
+    send(set_tab(4));
+    send(bank_deposit(7, -1));
+    send(bank_withdraw(12, 2147483647));
+    send(search_ge("Oak logs"));
+    send(submit_count(97));
+    send(scan_locs(None));
+    send(scan_ground(Some(10)));
+    send(toggle_prayer(14).unwrap());
+    send(interact_player(42, 4, None));
+}
+
+fn trade(retract: bool, amount: i32, refusal: u8) {
+    let (first, continuation) = match trade_item(retract, 9, amount) {
+        Some(plan) => plan,
+        None => {
+            println!("false");
+            return;
+        }
+    };
+    send(first);
+    let mut accepted = refusal != 1;
+    if let Some(second) = continuation.after(accepted) {
+        send(second);
+        accepted = refusal != 2;
+    }
+    println!("{}", accepted);
+}
+
+fn main() {
+    basic();
+    advanced();
+    send(none());
+    send(interact_ground_item(10, 20, 42, 3));
+    assert!(toggle_prayer(15).is_none());
+    assert!(wait(1).request("a", "1", 500, true).is_none());
+    assert!(say("a").request("a", "", 500, true).is_none());
+    assert!(private_message("b", "hi").request("a", "id", 1, true).is_some());
+    println!("{}", say("hi").request("a", "id-\"7", 500, true).unwrap());
+    for retract in [false, true] {
+        for amount in [-2, -1, 0, 1, 5, 10, 27, 2147483646, 2147483647] {
+            for refusal in 0..3 {
+                trade(retract, amount, refusal);
+            }
+        }
+    }
+}

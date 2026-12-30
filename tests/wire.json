@@ -1,0 +1,1023 @@
+{
+  "packets": [
+    {
+      "type": "wait",
+      "ticks": 1,
+      "reason": "SDK"
+    },
+    {
+      "type": "wait",
+      "ticks": 7,
+      "reason": "SDK"
+    },
+    {
+      "type": "talkToNpc",
+      "npcIndex": 23,
+      "reason": "SDK"
+    },
+    {
+      "type": "interactNpc",
+      "npcIndex": 42,
+      "optionIndex": 3,
+      "reason": "SDK"
+    },
+    {
+      "type": "interactPlayer",
+      "playerIndex": 20,
+      "optionIndex": 2,
+      "reason": "SDK"
+    },
+    {
+      "type": "interactPlayer",
+      "playerIndex": 9,
+      "optionIndex": 3,
+      "approach": false,
+      "reason": "SDK"
+    },
+    {
+      "type": "clickDialogOption",
+      "optionIndex": 0,
+      "reason": "SDK"
+    },
+    {
+      "type": "clickDialogOption",
+      "optionIndex": 3,
+      "guard": {
+        "pageId": "p1",
+        "componentId": 55
+      },
+      "reason": "SDK"
+    },
+    {
+      "type": "clickComponent",
+      "componentId": 401,
+      "reason": "SDK"
+    },
+    {
+      "type": "clickComponentWithOption",
+      "componentId": 721,
+      "optionIndex": 1,
+      "slot": 0,
+      "reason": "SDK"
+    },
+    {
+      "type": "acceptCharacterDesign",
+      "reason": "SDK"
+    },
+    {
+      "type": "randomizeCharacterDesign",
+      "reason": "SDK"
+    },
+    {
+      "type": "walkTo",
+      "x": 3200,
+      "z": 3201,
+      "running": true,
+      "reason": "SDK"
+    },
+    {
+      "type": "walkTo",
+      "x": 10,
+      "z": 11,
+      "running": false,
+      "reason": "SDK"
+    },
+    {
+      "type": "useInventoryItem",
+      "slot": 7,
+      "optionIndex": 1,
+      "reason": "SDK"
+    },
+    {
+      "type": "useInventoryItem",
+      "slot": 3,
+      "optionIndex": 5,
+      "interfaceId": 3322,
+      "reason": "SDK"
+    },
+    {
+      "type": "useEquipmentItem",
+      "slot": 9,
+      "optionIndex": 1,
+      "reason": "SDK"
+    },
+    {
+      "type": "dropItem",
+      "slot": 27,
+      "reason": "SDK"
+    },
+    {
+      "type": "pickupItem",
+      "x": 30,
+      "z": 50,
+      "itemId": 995,
+      "reason": "SDK"
+    },
+    {
+      "type": "interactLoc",
+      "x": 20,
+      "z": 40,
+      "locId": 1276,
+      "optionIndex": 1,
+      "reason": "SDK"
+    },
+    {
+      "type": "shopBuy",
+      "slot": 4,
+      "amount": 10,
+      "reason": "SDK"
+    },
+    {
+      "type": "shopSell",
+      "slot": 6,
+      "amount": 1,
+      "reason": "SDK"
+    },
+    {
+      "type": "closeShop",
+      "reason": "SDK"
+    },
+    {
+      "type": "closeModal",
+      "reason": "SDK"
+    },
+    {
+      "type": "setCombatStyle",
+      "style": 2,
+      "reason": "SDK"
+    },
+    {
+      "type": "setSpecialAttack",
+      "on": false,
+      "reason": "SDK"
+    },
+    {
+      "type": "useItemOnItem",
+      "sourceSlot": 7,
+      "targetSlot": 3,
+      "reason": "SDK"
+    },
+    {
+      "type": "useItemOnLoc",
+      "itemSlot": 27,
+      "x": 8,
+      "z": 9,
+      "locId": 302,
+      "reason": "SDK"
+    },
+    {
+      "type": "useItemOnNpc",
+      "itemSlot": 9,
+      "npcIndex": 233,
+      "reason": "SDK"
+    },
+    {
+      "type": "say",
+      "message": "oak \"tree\" \\ test\n\t🌳\u0000",
+      "reason": "SDK"
+    },
+    {
+      "type": "privateMessage",
+      "targetName": "Ada",
+      "message": "Hi",
+      "reason": "SDK"
+    },
+    {
+      "type": "spellOnNpc",
+      "npcIndex": 45,
+      "spellComponent": 1152,
+      "reason": "SDK"
+    },
+    {
+      "type": "spellOnPlayer",
+      "playerIndex": 8,
+      "spellComponent": 1152,
+      "reason": "SDK"
+    },
+    {
+      "type": "spellOnItem",
+      "slot": 1,
+      "spellComponent": 1155,
+      "reason": "SDK"
+    },
+    {
+      "type": "spellOnGroundItem",
+      "x": 41,
+      "z": 52,
+      "itemId": 995,
+      "spellComponent": 1168,
+      "reason": "SDK"
+    },
+    {
+      "type": "spellOnLoc",
+      "x": 45,
+      "z": 54,
+      "locId": 276,
+      "spellComponent": 1152,
+      "reason": "SDK"
+    },
+    {
+      "type": "setTab",
+      "tabIndex": 4,
+      "reason": "SDK"
+    },
+    {
+      "type": "bankDeposit",
+      "slot": 7,
+      "amount": -1,
+      "reason": "SDK"
+    },
+    {
+      "type": "bankWithdraw",
+      "slot": 12,
+      "amount": 2147483647,
+      "reason": "SDK"
+    },
+    {
+      "type": "searchGE",
+      "query": "Oak logs",
+      "reason": "SDK"
+    },
+    {
+      "type": "submitCountDialog",
+      "value": 97,
+      "reason": "SDK"
+    },
+    {
+      "type": "scanNearbyLocs",
+      "reason": "SDK"
+    },
+    {
+      "type": "scanGroundItems",
+      "radius": 10,
+      "reason": "SDK"
+    },
+    {
+      "type": "togglePrayer",
+      "prayerIndex": 14,
+      "reason": "SDK"
+    },
+    {
+      "type": "interactPlayer",
+      "playerIndex": 42,
+      "optionIndex": 4,
+      "reason": "SDK"
+    }
+  ],
+  "trades": [
+    {
+      "method": "sendOfferItem",
+      "amount": -2,
+      "refuseAt": 0,
+      "sent": [],
+      "success": false
+    },
+    {
+      "method": "sendOfferItem",
+      "amount": -2,
+      "refuseAt": 1,
+      "sent": [],
+      "success": false
+    },
+    {
+      "method": "sendOfferItem",
+      "amount": -2,
+      "refuseAt": 2,
+      "sent": [],
+      "success": false
+    },
+    {
+      "method": "sendOfferItem",
+      "amount": -1,
+      "refuseAt": 0,
+      "sent": [
+        {
+          "type": "clickComponentWithOption",
+          "componentId": 3322,
+          "optionIndex": 4,
+          "slot": 9,
+          "reason": "SDK"
+        }
+      ],
+      "success": true
+    },
+    {
+      "method": "sendOfferItem",
+      "amount": -1,
+      "refuseAt": 1,
+      "sent": [
+        {
+          "type": "clickComponentWithOption",
+          "componentId": 3322,
+          "optionIndex": 4,
+          "slot": 9,
+          "reason": "SDK"
+        }
+      ],
+      "success": false
+    },
+    {
+      "method": "sendOfferItem",
+      "amount": -1,
+      "refuseAt": 2,
+      "sent": [
+        {
+          "type": "clickComponentWithOption",
+          "componentId": 3322,
+          "optionIndex": 4,
+          "slot": 9,
+          "reason": "SDK"
+        }
+      ],
+      "success": true
+    },
+    {
+      "method": "sendOfferItem",
+      "amount": 0,
+      "refuseAt": 0,
+      "sent": [],
+      "success": false
+    },
+    {
+      "method": "sendOfferItem",
+      "amount": 0,
+      "refuseAt": 1,
+      "sent": [],
+      "success": false
+    },
+    {
+      "method": "sendOfferItem",
+      "amount": 0,
+      "refuseAt": 2,
+      "sent": [],
+      "success": false
+    },
+    {
+      "method": "sendOfferItem",
+      "amount": 1,
+      "refuseAt": 0,
+      "sent": [
+        {
+          "type": "clickComponentWithOption",
+          "componentId": 3322,
+          "optionIndex": 1,
+          "slot": 9,
+          "reason": "SDK"
+        }
+      ],
+      "success": true
+    },
+    {
+      "method": "sendOfferItem",
+      "amount": 1,
+      "refuseAt": 1,
+      "sent": [
+        {
+          "type": "clickComponentWithOption",
+          "componentId": 3322,
+          "optionIndex": 1,
+          "slot": 9,
+          "reason": "SDK"
+        }
+      ],
+      "success": false
+    },
+    {
+      "method": "sendOfferItem",
+      "amount": 1,
+      "refuseAt": 2,
+      "sent": [
+        {
+          "type": "clickComponentWithOption",
+          "componentId": 3322,
+          "optionIndex": 1,
+          "slot": 9,
+          "reason": "SDK"
+        }
+      ],
+      "success": true
+    },
+    {
+      "method": "sendOfferItem",
+      "amount": 5,
+      "refuseAt": 0,
+      "sent": [
+        {
+          "type": "clickComponentWithOption",
+          "componentId": 3322,
+          "optionIndex": 2,
+          "slot": 9,
+          "reason": "SDK"
+        }
+      ],
+      "success": true
+    },
+    {
+      "method": "sendOfferItem",
+      "amount": 5,
+      "refuseAt": 1,
+      "sent": [
+        {
+          "type": "clickComponentWithOption",
+          "componentId": 3322,
+          "optionIndex": 2,
+          "slot": 9,
+          "reason": "SDK"
+        }
+      ],
+      "success": false
+    },
+    {
+      "method": "sendOfferItem",
+      "amount": 5,
+      "refuseAt": 2,
+      "sent": [
+        {
+          "type": "clickComponentWithOption",
+          "componentId": 3322,
+          "optionIndex": 2,
+          "slot": 9,
+          "reason": "SDK"
+        }
+      ],
+      "success": true
+    },
+    {
+      "method": "sendOfferItem",
+      "amount": 10,
+      "refuseAt": 0,
+      "sent": [
+        {
+          "type": "clickComponentWithOption",
+          "componentId": 3322,
+          "optionIndex": 3,
+          "slot": 9,
+          "reason": "SDK"
+        }
+      ],
+      "success": true
+    },
+    {
+      "method": "sendOfferItem",
+      "amount": 10,
+      "refuseAt": 1,
+      "sent": [
+        {
+          "type": "clickComponentWithOption",
+          "componentId": 3322,
+          "optionIndex": 3,
+          "slot": 9,
+          "reason": "SDK"
+        }
+      ],
+      "success": false
+    },
+    {
+      "method": "sendOfferItem",
+      "amount": 10,
+      "refuseAt": 2,
+      "sent": [
+        {
+          "type": "clickComponentWithOption",
+          "componentId": 3322,
+          "optionIndex": 3,
+          "slot": 9,
+          "reason": "SDK"
+        }
+      ],
+      "success": true
+    },
+    {
+      "method": "sendOfferItem",
+      "amount": 27,
+      "refuseAt": 0,
+      "sent": [
+        {
+          "type": "clickComponentWithOption",
+          "componentId": 3322,
+          "optionIndex": 5,
+          "slot": 9,
+          "reason": "SDK"
+        },
+        {
+          "type": "submitCountDialog",
+          "value": 27,
+          "reason": "SDK"
+        }
+      ],
+      "success": true
+    },
+    {
+      "method": "sendOfferItem",
+      "amount": 27,
+      "refuseAt": 1,
+      "sent": [
+        {
+          "type": "clickComponentWithOption",
+          "componentId": 3322,
+          "optionIndex": 5,
+          "slot": 9,
+          "reason": "SDK"
+        }
+      ],
+      "success": false
+    },
+    {
+      "method": "sendOfferItem",
+      "amount": 27,
+      "refuseAt": 2,
+      "sent": [
+        {
+          "type": "clickComponentWithOption",
+          "componentId": 3322,
+          "optionIndex": 5,
+          "slot": 9,
+          "reason": "SDK"
+        },
+        {
+          "type": "submitCountDialog",
+          "value": 27,
+          "reason": "SDK"
+        }
+      ],
+      "success": false
+    },
+    {
+      "method": "sendOfferItem",
+      "amount": 2147483646,
+      "refuseAt": 0,
+      "sent": [
+        {
+          "type": "clickComponentWithOption",
+          "componentId": 3322,
+          "optionIndex": 5,
+          "slot": 9,
+          "reason": "SDK"
+        },
+        {
+          "type": "submitCountDialog",
+          "value": 2147483646,
+          "reason": "SDK"
+        }
+      ],
+      "success": true
+    },
+    {
+      "method": "sendOfferItem",
+      "amount": 2147483646,
+      "refuseAt": 1,
+      "sent": [
+        {
+          "type": "clickComponentWithOption",
+          "componentId": 3322,
+          "optionIndex": 5,
+          "slot": 9,
+          "reason": "SDK"
+        }
+      ],
+      "success": false
+    },
+    {
+      "method": "sendOfferItem",
+      "amount": 2147483646,
+      "refuseAt": 2,
+      "sent": [
+        {
+          "type": "clickComponentWithOption",
+          "componentId": 3322,
+          "optionIndex": 5,
+          "slot": 9,
+          "reason": "SDK"
+        },
+        {
+          "type": "submitCountDialog",
+          "value": 2147483646,
+          "reason": "SDK"
+        }
+      ],
+      "success": false
+    },
+    {
+      "method": "sendOfferItem",
+      "amount": 2147483647,
+      "refuseAt": 0,
+      "sent": [
+        {
+          "type": "clickComponentWithOption",
+          "componentId": 3322,
+          "optionIndex": 4,
+          "slot": 9,
+          "reason": "SDK"
+        }
+      ],
+      "success": true
+    },
+    {
+      "method": "sendOfferItem",
+      "amount": 2147483647,
+      "refuseAt": 1,
+      "sent": [
+        {
+          "type": "clickComponentWithOption",
+          "componentId": 3322,
+          "optionIndex": 4,
+          "slot": 9,
+          "reason": "SDK"
+        }
+      ],
+      "success": false
+    },
+    {
+      "method": "sendOfferItem",
+      "amount": 2147483647,
+      "refuseAt": 2,
+      "sent": [
+        {
+          "type": "clickComponentWithOption",
+          "componentId": 3322,
+          "optionIndex": 4,
+          "slot": 9,
+          "reason": "SDK"
+        }
+      ],
+      "success": true
+    },
+    {
+      "method": "sendRetractItem",
+      "amount": -2,
+      "refuseAt": 0,
+      "sent": [],
+      "success": false
+    },
+    {
+      "method": "sendRetractItem",
+      "amount": -2,
+      "refuseAt": 1,
+      "sent": [],
+      "success": false
+    },
+    {
+      "method": "sendRetractItem",
+      "amount": -2,
+      "refuseAt": 2,
+      "sent": [],
+      "success": false
+    },
+    {
+      "method": "sendRetractItem",
+      "amount": -1,
+      "refuseAt": 0,
+      "sent": [
+        {
+          "type": "clickComponentWithOption",
+          "componentId": 3415,
+          "optionIndex": 4,
+          "slot": 9,
+          "reason": "SDK"
+        }
+      ],
+      "success": true
+    },
+    {
+      "method": "sendRetractItem",
+      "amount": -1,
+      "refuseAt": 1,
+      "sent": [
+        {
+          "type": "clickComponentWithOption",
+          "componentId": 3415,
+          "optionIndex": 4,
+          "slot": 9,
+          "reason": "SDK"
+        }
+      ],
+      "success": false
+    },
+    {
+      "method": "sendRetractItem",
+      "amount": -1,
+      "refuseAt": 2,
+      "sent": [
+        {
+          "type": "clickComponentWithOption",
+          "componentId": 3415,
+          "optionIndex": 4,
+          "slot": 9,
+          "reason": "SDK"
+        }
+      ],
+      "success": true
+    },
+    {
+      "method": "sendRetractItem",
+      "amount": 0,
+      "refuseAt": 0,
+      "sent": [],
+      "success": false
+    },
+    {
+      "method": "sendRetractItem",
+      "amount": 0,
+      "refuseAt": 1,
+      "sent": [],
+      "success": false
+    },
+    {
+      "method": "sendRetractItem",
+      "amount": 0,
+      "refuseAt": 2,
+      "sent": [],
+      "success": false
+    },
+    {
+      "method": "sendRetractItem",
+      "amount": 1,
+      "refuseAt": 0,
+      "sent": [
+        {
+          "type": "clickComponentWithOption",
+          "componentId": 3415,
+          "optionIndex": 1,
+          "slot": 9,
+          "reason": "SDK"
+        }
+      ],
+      "success": true
+    },
+    {
+      "method": "sendRetractItem",
+      "amount": 1,
+      "refuseAt": 1,
+      "sent": [
+        {
+          "type": "clickComponentWithOption",
+          "componentId": 3415,
+          "optionIndex": 1,
+          "slot": 9,
+          "reason": "SDK"
+        }
+      ],
+      "success": false
+    },
+    {
+      "method": "sendRetractItem",
+      "amount": 1,
+      "refuseAt": 2,
+      "sent": [
+        {
+          "type": "clickComponentWithOption",
+          "componentId": 3415,
+          "optionIndex": 1,
+          "slot": 9,
+          "reason": "SDK"
+        }
+      ],
+      "success": true
+    },
+    {
+      "method": "sendRetractItem",
+      "amount": 5,
+      "refuseAt": 0,
+      "sent": [
+        {
+          "type": "clickComponentWithOption",
+          "componentId": 3415,
+          "optionIndex": 2,
+          "slot": 9,
+          "reason": "SDK"
+        }
+      ],
+      "success": true
+    },
+    {
+      "method": "sendRetractItem",
+      "amount": 5,
+      "refuseAt": 1,
+      "sent": [
+        {
+          "type": "clickComponentWithOption",
+          "componentId": 3415,
+          "optionIndex": 2,
+          "slot": 9,
+          "reason": "SDK"
+        }
+      ],
+      "success": false
+    },
+    {
+      "method": "sendRetractItem",
+      "amount": 5,
+      "refuseAt": 2,
+      "sent": [
+        {
+          "type": "clickComponentWithOption",
+          "componentId": 3415,
+          "optionIndex": 2,
+          "slot": 9,
+          "reason": "SDK"
+        }
+      ],
+      "success": true
+    },
+    {
+      "method": "sendRetractItem",
+      "amount": 10,
+      "refuseAt": 0,
+      "sent": [
+        {
+          "type": "clickComponentWithOption",
+          "componentId": 3415,
+          "optionIndex": 3,
+          "slot": 9,
+          "reason": "SDK"
+        }
+      ],
+      "success": true
+    },
+    {
+      "method": "sendRetractItem",
+      "amount": 10,
+      "refuseAt": 1,
+      "sent": [
+        {
+          "type": "clickComponentWithOption",
+          "componentId": 3415,
+          "optionIndex": 3,
+          "slot": 9,
+          "reason": "SDK"
+        }
+      ],
+      "success": false
+    },
+    {
+      "method": "sendRetractItem",
+      "amount": 10,
+      "refuseAt": 2,
+      "sent": [
+        {
+          "type": "clickComponentWithOption",
+          "componentId": 3415,
+          "optionIndex": 3,
+          "slot": 9,
+          "reason": "SDK"
+        }
+      ],
+      "success": true
+    },
+    {
+      "method": "sendRetractItem",
+      "amount": 27,
+      "refuseAt": 0,
+      "sent": [
+        {
+          "type": "clickComponentWithOption",
+          "componentId": 3415,
+          "optionIndex": 5,
+          "slot": 9,
+          "reason": "SDK"
+        },
+        {
+          "type": "submitCountDialog",
+          "value": 27,
+          "reason": "SDK"
+        }
+      ],
+      "success": true
+    },
+    {
+      "method": "sendRetractItem",
+      "amount": 27,
+      "refuseAt": 1,
+      "sent": [
+        {
+          "type": "clickComponentWithOption",
+          "componentId": 3415,
+          "optionIndex": 5,
+          "slot": 9,
+          "reason": "SDK"
+        }
+      ],
+      "success": false
+    },
+    {
+      "method": "sendRetractItem",
+      "amount": 27,
+      "refuseAt": 2,
+      "sent": [
+        {
+          "type": "clickComponentWithOption",
+          "componentId": 3415,
+          "optionIndex": 5,
+          "slot": 9,
+          "reason": "SDK"
+        },
+        {
+          "type": "submitCountDialog",
+          "value": 27,
+          "reason": "SDK"
+        }
+      ],
+      "success": false
+    },
+    {
+      "method": "sendRetractItem",
+      "amount": 2147483646,
+      "refuseAt": 0,
+      "sent": [
+        {
+          "type": "clickComponentWithOption",
+          "componentId": 3415,
+          "optionIndex": 5,
+          "slot": 9,
+          "reason": "SDK"
+        },
+        {
+          "type": "submitCountDialog",
+          "value": 2147483646,
+          "reason": "SDK"
+        }
+      ],
+      "success": true
+    },
+    {
+      "method": "sendRetractItem",
+      "amount": 2147483646,
+      "refuseAt": 1,
+      "sent": [
+        {
+          "type": "clickComponentWithOption",
+          "componentId": 3415,
+          "optionIndex": 5,
+          "slot": 9,
+          "reason": "SDK"
+        }
+      ],
+      "success": false
+    },
+    {
+      "method": "sendRetractItem",
+      "amount": 2147483646,
+      "refuseAt": 2,
+      "sent": [
+        {
+          "type": "clickComponentWithOption",
+          "componentId": 3415,
+          "optionIndex": 5,
+          "slot": 9,
+          "reason": "SDK"
+        },
+        {
+          "type": "submitCountDialog",
+          "value": 2147483646,
+          "reason": "SDK"
+        }
+      ],
+      "success": false
+    },
+    {
+      "method": "sendRetractItem",
+      "amount": 2147483647,
+      "refuseAt": 0,
+      "sent": [
+        {
+          "type": "clickComponentWithOption",
+          "componentId": 3415,
+          "optionIndex": 4,
+          "slot": 9,
+          "reason": "SDK"
+        }
+      ],
+      "success": true
+    },
+    {
+      "method": "sendRetractItem",
+      "amount": 2147483647,
+      "refuseAt": 1,
+      "sent": [
+        {
+          "type": "clickComponentWithOption",
+          "componentId": 3415,
+          "optionIndex": 4,
+          "slot": 9,
+          "reason": "SDK"
+        }
+      ],
+      "success": false
+    },
+    {
+      "method": "sendRetractItem",
+      "amount": 2147483647,
+      "refuseAt": 2,
+      "sent": [
+        {
+          "type": "clickComponentWithOption",
+          "componentId": 3415,
+          "optionIndex": 4,
+          "slot": 9,
+          "reason": "SDK"
+        }
+      ],
+      "success": true
+    }
+  ]
+}
