@@ -1,0 +1,265 @@
+{
+  "chunks": [
+    {
+      "text": "",
+      "limit": 80,
+      "expected": []
+    },
+    {
+      "text": "   tabs\tand  spaces  ",
+      "limit": 12,
+      "expected": [
+        "tabs and",
+        "spaces"
+      ]
+    },
+    {
+      "text": "the fox ran",
+      "limit": 7,
+      "expected": [
+        "the fox",
+        "ran"
+      ]
+    },
+    {
+      "text": "a b c d",
+      "limit": 1,
+      "expected": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ]
+    },
+    {
+      "text": "ABCDE abcdefghi hello",
+      "limit": 5,
+      "expected": [
+        "ABCDE",
+        "abcde",
+        "fghi",
+        "hello"
+      ]
+    },
+    {
+      "text": "12345 6789",
+      "limit": 5,
+      "expected": [
+        "12345",
+        "6789"
+      ]
+    },
+    {
+      "text": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "limit": 500,
+      "expected": [
+        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "a"
+      ]
+    },
+    {
+      "text": "9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999",
+      "limit": 400,
+      "expected": [
+        "999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999",
+        "9"
+      ]
+    },
+    {
+      "text": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA0a",
+      "limit": 490,
+      "expected": [
+        "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA0",
+        "a"
+      ]
+    },
+    {
+      "text": "zzzzzzzzz x y z",
+      "limit": 4,
+      "expected": [
+        "zzzz",
+        "zzzz",
+        "z",
+        "x y",
+        "z"
+      ]
+    },
+    {
+      "text": "  old\noak  logs  ",
+      "limit": 7,
+      "expected": [
+        "old oak",
+        "logs"
+      ]
+    },
+    {
+      "text": "oak 🌳",
+      "limit": 4,
+      "expected": [
+        "oak",
+        "🌳"
+      ]
+    }
+  ],
+  "history": [
+    [
+      [
+        "one"
+      ],
+      [
+        "one"
+      ],
+      [],
+      [
+        "one"
+      ],
+      [
+        "one"
+      ],
+      [
+        "two"
+      ]
+    ],
+    [
+      [
+        "one"
+      ],
+      [],
+      [],
+      [
+        "one"
+      ],
+      [
+        "one"
+      ],
+      [
+        "two"
+      ]
+    ],
+    [
+      [
+        "one",
+        "four"
+      ],
+      [
+        "four"
+      ],
+      [],
+      [
+        "three",
+        "four"
+      ],
+      [
+        "one"
+      ],
+      [
+        "two"
+      ]
+    ],
+    [
+      [
+        "one",
+        "four"
+      ],
+      [],
+      [],
+      [
+        "three",
+        "four"
+      ],
+      [
+        "one"
+      ],
+      [
+        "two"
+      ]
+    ],
+    [
+      [
+        "one",
+        "four",
+        "five"
+      ],
+      [
+        "five"
+      ],
+      [],
+      [
+        "four",
+        "five"
+      ],
+      [
+        "one",
+        "five"
+      ],
+      [
+        "two"
+      ]
+    ],
+    [
+      [
+        "one",
+        "four",
+        "five"
+      ],
+      [],
+      [],
+      [
+        "four",
+        "five"
+      ],
+      [
+        "one",
+        "five"
+      ],
+      [
+        "two"
+      ]
+    ]
+  ],
+  "actions": [
+    {
+      "type": "say",
+      "message": "one",
+      "reason": "SDK"
+    },
+    {
+      "type": "wait",
+      "ticks": 2,
+      "reason": "SDK"
+    },
+    {
+      "type": "say",
+      "message": "two",
+      "reason": "SDK"
+    },
+    {
+      "type": "wait",
+      "ticks": 2,
+      "reason": "SDK"
+    },
+    {
+      "type": "say",
+      "message": "oak",
+      "reason": "SDK"
+    },
+    {
+      "type": "privateMessage",
+      "targetName": "Bob",
+      "message": "one",
+      "reason": "SDK"
+    },
+    {
+      "type": "privateMessage",
+      "targetName": "Bob",
+      "message": "two",
+      "reason": "SDK"
+    },
+    {
+      "type": "privateMessage",
+      "targetName": "Bob",
+      "message": "oak",
+      "reason": "SDK"
+    }
+  ]
+}

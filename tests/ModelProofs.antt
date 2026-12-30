@@ -4,7 +4,7 @@ from Prim.Native.Nat use ℕ, ◌<◌, ◌≤◌
 from std.Bool use Bool, false, true
 from std.Path use refl, ◌≡◌
 from std.Logic use ◌≢◌
-from sdk.Model use decision, reply, trade, followup
+from sdk.Model use decision, reply, trade, followup, fits
 
 -- Quantify over arbitrary counts. This says nothing about who felled the tree.
 pub success_sound : (ok : Bool) (start current : ℕ) (present expired : Bool) →
@@ -58,3 +58,11 @@ only_custom_amounts ok n h = grind
 pub accepted_custom_amounts : (n : ℕ) → 0 < n → n < 2147483647 →
   n ≢ 1 → n ≢ 5 → n ≢ 10 → followup true (trade n) ≡ true
 accepted_custom_amounts n positive bounded one five ten = grind
+
+pub chat_limits : (units cost limit : ℕ) → fits units cost limit ≡ true →
+  (units ≤ limit) × (cost ≤ 480)
+chat_limits units cost limit h = grind
+
+pub chat_accepts : (units cost limit : ℕ) → units ≤ limit → cost ≤ 480 →
+  fits units cost limit ≡ true
+chat_accepts units cost limit h k = grind

@@ -14,10 +14,11 @@ pin=$(node -p "require('./upstreams.json')['anthropics/rattle']")
   bazel test //tests/runner/stack:stack_test
 )
 bash tools/check-model.sh
-bazel build //sdk:chop //replay:replay //tests/wire:wire_cases //tests/state:state_cases
+bazel build //sdk:chop //replay:replay //tests/wire:wire_cases //tests/state:state_cases //tests/chat:chat_cases
 bazel test //sdk:chop_test
 node tests/wire.mjs "$(bazel info bazel-bin)/tests/wire/wire_cases"
 node tests/state.mjs "$(bazel info bazel-bin)/tests/state/state_cases"
+node tests/chat.mjs "$(bazel info bazel-bin)/tests/chat/chat_cases"
 node tests/replay.mjs "$(bazel info bazel-bin)/replay/replay"
 bun tests/gateway.mjs "$(bazel info bazel-bin)/replay/replay"
 if [[ ${1:-} == --upstream ]]; then

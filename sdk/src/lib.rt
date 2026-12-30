@@ -5,6 +5,17 @@ pub const LOST: u8 = 2;
 pub const REJECTED: u8 = 3;
 pub const TIMED_OUT: u8 = 4;
 
+/// The gateway reports a character cap, but the client also limits WordPack
+/// output to 240 bytes. Each input unit costs one or two half-bytes.
+#[total]
+pub fn chat_fits(units: u64, nibbles: u64, limit: u64) -> bool
+    ensures model { result ≡ specs.fits units nibbles limit }
+    ensures bounded { result ≡ true → (units ≤ limit) × (nibbles ≤ 480) }
+{
+    if units > limit { return false; }
+    nibbles <= 480
+}
+
 /// Signed sentinel handling belongs to the wire adapter. Non-negative
 /// quantities at or above the client's signed maximum mean "all".
 #[total]

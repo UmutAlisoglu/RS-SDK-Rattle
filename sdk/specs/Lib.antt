@@ -24,3 +24,6 @@ trade amount =
 
 abbrev pub followup : Bool → ℕ → Bool
 followup accepted button = cond accepted (eqb button 5) false
+
+abbrev pub fits : ℕ → ℕ → ℕ → Bool
+fits units nibbles limit = cond (leb units limit) (leb nibbles 480) false

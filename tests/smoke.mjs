@@ -25,6 +25,10 @@ try {
   const state = join(tmp, "libstate.rlib");
   run("rustc", [...flags, "--crate-name", "state", "--crate-type=rlib", "-o", state], dialect("state/src/lib.rt"));
   const deps = ["-L", tmp, "--extern", "chop=" + lib, "--extern", "wire=" + wire, "--extern", "state=" + state];
+  const chat = join(tmp, "libchat.rlib");
+  run("rustc", [...flags, ...deps, "--crate-name", "chat", "--crate-type=rlib", "-o", chat], dialect("chat/src/lib.rt"));
+  run("rustc", [...flags, ...deps, "--extern", "chat=" + chat, "-o", exe("chat_cases")], dialect("tests/chat/src/main.rt"));
+  run(process.execPath, ["tests/chat.mjs", exe("chat_cases")]);
   run("rustc", [...flags, ...deps, "-o", exe("state_cases")], dialect("tests/state/src/main.rt"));
   run(process.execPath, ["tests/state.mjs", exe("state_cases")]);
   run("rustc", [...flags, ...deps, "-o", exe("wire_cases")], dialect("tests/wire/src/main.rt"));

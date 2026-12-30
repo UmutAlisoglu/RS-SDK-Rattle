@@ -1,0 +1,199 @@
+//! Chat history and send plans. Time and delivery stay in the transport.
+#![dialect(Rust)]
+
+use chop::chat_fits;
+use wire::Action;
+
+fn cost(c: char) -> u64 {
+    if " etaoihnsrdlu".contains(c.to_ascii_lowercase()) { 1 } else { 2 }
+}
+
+fn units(c: char) -> u64 {
+    if c as u32 > 65535 { 2 } else { 1 }
+}
+
+/// Greedy word boundaries with a separate packed-byte budget. Reject an
+/// impossible character limit instead of splitting a Unicode scalar in half.
+pub fn chunks(text: &str, limit: u32) -> Option<Vec<String>> {
+    if limit == 0 { return None; }
+    let cap = limit as u64;
+    let mut result = Vec::new();
+    let mut line = String::new();
+    let mut length = 0u64;
+    let mut packed = 0u64;
+    for word in text.split_whitespace() {
+        let mut size = 0u64;
+        let mut price = 0u64;
+        for c in word.chars() {
+            size += units(c);
+            price += cost(c);
+        }
+        if !line.is_empty() {
+            if chat_fits(length + 1 + size, packed + 1 + price, cap) {
+                line.push(' ');
+                length += 1;
+                packed += 1;
+            } else {
+                result.push(line);
+                line = String::new();
+                length = 0;
+                packed = 0;
+            }
+        }
+        if chat_fits(size, price, cap) {
+            line.push_str(word);
+            length += size;
+            packed += price;
+        } else {
+            for c in word.chars() {
+                if units(c) > cap { return None; }
+                if !chat_fits(length + units(c), packed + cost(c), cap) {
+                    result.push(line);
+                    line = String::new();
+                    length = 0;
+                    packed = 0;
+                }
+                line.push(c);
+                length += units(c);
+                packed += cost(c);
+            }
+            // The original flushes the last piece of an oversized word too.
+            result.push(line);
+            line = String::new();
+            length = 0;
+            packed = 0;
+        }
+    }
+    if !line.is_empty() { result.push(line); }
+    Some(result)
+}
+
+pub enum Step {
+    Dispatch(Action),
+    DelayMs(u64),
+}
+
+/// The caller must wait for each dispatch to settle before the next step.
+pub fn plan(text: &str, recipient: Option<&str>, server_cap: u32, requested: u32,
+            delay_ticks: u32, observer: bool) -> Option<Vec<Step>> {
+    let parts = chunks(text, server_cap.min(requested))?;
+    let mut steps = Vec::new();
+    for part in parts {
+        if !steps.is_empty() && delay_ticks > 0 {
+            if observer {
+                steps.push(Step::DelayMs(delay_ticks as u64 * 600));
+            } else {
+                steps.push(Step::Dispatch(wire::wait(delay_ticks)));
+            }
+        }
+        let action = match recipient {
+            Some(name) => wire::private_message(name, &part),
+            None => wire::say(&part),
+        };
+        steps.push(Step::Dispatch(action));
+    }
+    Some(steps)
+}
+
+pub struct Message {
+    pub kind: u32,
+    pub text: String,
+    pub sender: String,
+    pub from_self: bool,
+    pub tick: u64,
+    pub observation_id: Option<u64>,
+}
+
+impl Message {
+    fn cursor(&self) -> u64 { self.observation_id.unwrap_or(self.tick) }
+}
+
+pub const PLAYER_TYPES: [u32; 5] = [1, 2, 3, 6, 7];
+
+pub struct History {
+    messages: Vec<Message>,
+    pub seen: u64,
+    read: u64,
+}
+
+impl History {
+    pub fn new() -> Self {
+        Self { messages: Vec::new(), seen: 0, read: 0 }
+    }
+
+    /// Keep a chronological window. A cursor rollback means a fresh client.
+    /// Multiple messages can share one observation, including identical text.
+    pub fn record(&mut self, snapshot: Vec<Message>) {
+        if snapshot.is_empty() { return; }
+        let mut previous = None;
+        let mut held = 0;
+        if let Some(last) = self.messages.last() {
+            let cursor = last.cursor();
+            if snapshot.last().unwrap().cursor() >= cursor {
+                previous = Some(cursor);
+                for old in self.messages.iter().rev() {
+                    if old.cursor() != cursor { break; }
+                    held += 1;
+                }
+            }
+        }
+        for m in snapshot {
+            if let Some(cursor) = previous {
+                if m.cursor() < cursor { continue; }
+                if m.cursor() == cursor && held > 0 {
+                    held -= 1;
+                    continue;
+                }
+            }
+            self.messages.push(m);
+            self.seen += 1;
+        }
+        if self.messages.len() > 500 {
+            let discard = self.messages.len() - 500;
+            self.messages.drain(..discard);
+        }
+    }
+
+    fn select(&self, since: u64, kinds: &[u32], include_self: bool, limit: usize) -> Vec<&Message> {
+        let mut selected = Vec::new();
+        let mut index = self.seen - self.messages.len() as u64;
+        for m in &self.messages {
+            index += 1;
+            if index > since && (include_self || !m.from_self) && kinds.contains(&m.kind) {
+                selected.push(m);
+            }
+        }
+        if limit != 0 && selected.len() > limit {
+            let n = selected.len() - limit;
+            selected.drain(..n);
+        }
+        selected
+    }
+
+    pub fn recent(&self, kinds: &[u32], include_self: bool, limit: usize) -> Vec<&Message> {
+        self.select(0, kinds, include_self, limit)
+    }
+
+    pub fn unread(&mut self, kinds: &[u32], include_self: bool) -> Vec<&Message> {
+        let cursor = self.read;
+        self.read = self.seen;
+        self.select(cursor, kinds, include_self, 0)
+    }
+
+    pub fn from_sender(&self, name: &str, limit: usize) -> Vec<&Message> {
+        let query = name.to_ascii_lowercase();
+        let mut selected = Vec::new();
+        for m in &self.messages {
+            if m.sender.is_empty() { continue; }
+            let display = m.sender.to_ascii_lowercase();
+            if display.contains(query.as_str()) || display.replace(" ", "_").contains(query.as_str()) {
+                selected.push(m);
+            }
+        }
+        if limit != 0 && selected.len() > limit {
+            let n = selected.len() - limit;
+            selected.drain(..n);
+        }
+        selected
+    }
+}

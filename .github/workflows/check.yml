@@ -34,6 +34,7 @@ jobs:
           bun tests/reference.mjs
           bun tests/wire-reference.mjs
           bun tests/state-reference.mjs
+          bun tests/chat-reference.mjs
           node tools/inventory.mjs
       - name: Run rustc compatibility smoke (no proofs)
         working-directory: project
@@ -57,7 +58,7 @@ jobs:
           echo "$RUNNER_TEMP/tools/node_modules/.bin" >> "$GITHUB_PATH"
       - name: Analyze checked targets
         working-directory: project
-        run: bazel build --nobuild //sdk:chop //sdk:chop_test //replay:replay //tests/wire:wire_cases //tests/state:state_cases
+        run: bazel build --nobuild //sdk:chop //sdk:chop_test //replay:replay //tests/wire:wire_cases //tests/state:state_cases //tests/chat:chat_cases
       - name: Build both pinned AnTT checkers
         working-directory: rattle/antt
         run: |

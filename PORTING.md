@@ -12,6 +12,7 @@ The [original SDK](https://github.com/MaxBittker/rs-sdk/blob/48ce6555703993128d8
 | Inventory, equipment, bank, skills, prayer, NPC and location lookups | [World](state/src/lib.rt) | [state projections](tests/state.json) |
 | waitForTicks, waitForSkillLevel, waitForInventoryItem, waitForDialogClose, waitForIdle | [Wait](state/src/lib.rt) | [10 virtual sequences](tests/state-reference.mjs) |
 | Outbound action construction, observer restrictions and trade amounts | [wire](wire/src/lib.rt) | [45 packets and 54 trades](tests/wire.json) |
+| getChat, getNewChat, getChatFrom, chunkMessage and say/dm pacing | [chat](chat/src/lib.rt) | [chat snapshots and plans](tests/chat.json) |
 | Single-request local control, reply matching, timeouts | [driver](replay/src/main.rt) | [original relay with simulated bot](tests/upstream-gateway.mjs) |
 
 The [AnTT properties](tests/ModelProofs.antt) cover the model. The checked Rattle build is tracked separately. Unlisted behavior is pending.
