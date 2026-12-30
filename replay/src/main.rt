@@ -1,5 +1,5 @@
-//! One finite, trusted local replay per invocation. Arguments preserve names
-//! with spaces. No network, credentials, sleeps or ambient game state.
+//! One finite, trusted local replay per invocation. Each field occupies
+//! one LF-terminated line. The adapter rejects embedded line breaks.
 #![dialect(Rust)]
 
 use chop::{decide, matches_reply, GAINED, LOST, REJECTED, TIMED_OUT, WAIT};
@@ -18,13 +18,24 @@ struct World {
     locations: Vec<Location>,
 }
 
-fn number(args: &mut std::env::Args) -> u32 {
+struct Input;
+
+impl Input {
+    fn next(&mut self) -> Option<String> {
+        let mut line = String::new();
+        if std::io::stdin().read_line(&mut line).unwrap() == 0 { return None; }
+        assert!(line.len() <= 1025 && line.pop() == Some('\n'));
+        Some(line)
+    }
+}
+
+fn number(args: &mut Input) -> u32 {
     args.next().unwrap().parse::<u32>().unwrap()
 }
 
 // A snapshot encodes inventory length, (name, quantity) pairs, location
 // length, then (id, x, z, name, reachable) tuples.
-fn snapshot(args: &mut std::env::Args) -> World {
+fn snapshot(args: &mut Input) -> World {
     let count = number(args);
     assert!(count <= 28);
     let mut logs = 0u64;
@@ -75,8 +86,7 @@ fn contains(world: &World, tree: &Location) -> bool {
 }
 
 fn main() {
-    let mut args = std::env::args();
-    let _ = args.next();
+    let mut args = Input;
     let session = number(&mut args) as u64;
     let id = number(&mut args) as u64;
     let initial = snapshot(&mut args);
@@ -120,7 +130,13 @@ fn main() {
         }
         let status = decide(accepted, initial.logs, current.0, current.1, expired);
         match status {
-            WAIT => println!("wait"),
+            WAIT => {
+                if event == "reply" {
+                    println!("wait 30000");
+                } else {
+                    println!("wait");
+                }
+            }
             REJECTED => {
                 println!("failure {}", reason);
                 return;

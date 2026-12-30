@@ -22,6 +22,7 @@ try {
   run("rustc", [...flags, "--crate-name", "chop", "--crate-type=rlib", "-o", lib], kernel);
   run("rustc", [...flags, "--extern", "chop=" + lib, "-o", exe("replay")], replay);
   run(process.execPath, ["tests/replay.mjs", exe("replay")]);
+  run(process.env.BUN_BIN ?? "bun", ["tests/gateway.mjs", exe("replay")]);
 } finally {
   rmSync(tmp, {recursive: true, force: true});
 }

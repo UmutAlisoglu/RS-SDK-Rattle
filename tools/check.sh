@@ -4,7 +4,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 [[ $(uname -sm) == 'Linux x86_64' ]] || { echo 'Requires x86-64 Linux' >&2; exit 1; }
 grep -qw avx2 /proc/cpuinfo || { echo 'Requires AVX2' >&2; exit 1; }
-for tool in node git bazel gcc; do command -v "$tool" >/dev/null; done
+for tool in node bun git bazel gcc; do command -v "$tool" >/dev/null; done
 pin=$(node -p "require('./upstreams.json')['anthropics/rattle']")
 [[ $(git -C ../rattle rev-parse HEAD) == "$pin" ]] || { echo "Expected Rattle $pin" >&2; exit 1; }
 [[ -x ../rattle/rattle/build/rattle ]] || { echo 'Bootstrap the compiler first (see README).' >&2; exit 1; }
@@ -16,3 +16,4 @@ pin=$(node -p "require('./upstreams.json')['anthropics/rattle']")
 bazel build //sdk:chop //replay:replay
 bazel test //sdk:chop_test
 node tests/replay.mjs "$(bazel info bazel-bin)/replay/replay"
+bun tests/gateway.mjs "$(bazel info bazel-bin)/replay/replay"

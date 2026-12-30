@@ -30,7 +30,9 @@ jobs:
           git -C rs-sdk checkout --detach FETCH_HEAD
       - name: Compare original SDK with saved traces
         working-directory: project
-        run: bun tests/reference.mjs
+        run: |
+          bun tests/reference.mjs
+          node tools/inventory.mjs
       - name: Run rustc compatibility smoke (no proofs)
         working-directory: project
         run: node tests/smoke.mjs

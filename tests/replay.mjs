@@ -2,16 +2,11 @@ import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { resolve } from "node:path";
 import traces from "./traces.json" with { type: "json" };
+import { snapshot, frame } from "./frames.mjs";
 
 const binary = resolve(process.argv[2] ?? "bazel-bin/replay/replay");
-function snapshot({inventory, nearbyLocs}) {
-  return [
-    inventory.length, ...inventory.flatMap(i => [i.name, i.count]),
-    nearbyLocs.length, ...nearbyLocs.flatMap(l => [l.id, l.x, l.z, l.name, Number(l.reachable !== false)])
-  ];
-}
 function run(args) {
-  return execFileSync(binary, args.map(String), {encoding: "utf8", timeout: 5000})
+  return execFileSync(binary, [], {input: frame(args), encoding: "utf8", timeout: 5000})
     .trimEnd().split(/\r?\n/);
 }
 const reply = (session, id, result) => ["reply", session, id, Number(result.success), result.message];
@@ -30,7 +25,7 @@ for (const trace of traces) {
     assert.deepEqual({type, x: +x, z: +z, locId: +locId, optionIndex: +optionIndex, reason}, action, name);
   }
   if (trace.reply?.success) {
-    assert.equal(lines.shift(), "wait", name + " dispatch");
+    assert.equal(lines.shift(), "wait 30000", name + " dispatch");
     for (const done of observed) {
       if (!done) assert.equal(lines.shift(), "wait", name + " observation");
     }
@@ -58,9 +53,9 @@ const action = "interactLoc 3200 3201 1276 1 SDK";
 const success = "success 0 Chopped Tree";
 assert.deepEqual(run([...start, ...reply(7, 99, rejected), ...reply(6, 42, rejected),
   ...accepted, ...reply(7, 42, rejected), ...change]),
-  [action, "ignored", "ignored", "wait", "ignored", success]);
+  [action, "ignored", "ignored", "wait 30000", "ignored", success]);
 assert.deepEqual(run([...start, ...change, ...accepted]), [action, success]);
 assert.deepEqual(run([...start, ...change, ...reply(7, 42, rejected)]), [action, "failure stale"]);
 assert.deepEqual(run([...start, ...accepted, "deadline", ...change]),
-  [action, "wait", "failure Timed out waiting for logs from tree chop"]);
+  [action, "wait 30000", "failure Timed out waiting for logs from tree chop"]);
 console.log("4 additional reply and deadline ordering checks passed");
