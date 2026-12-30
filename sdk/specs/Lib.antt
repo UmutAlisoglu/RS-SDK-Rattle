@@ -1,0 +1,11 @@
+from Prim.Native.Nat use ℕ
+from native.Bool use ltb
+from std.Bool use Bool, cond
+
+-- Outcome codes are part of the replay interface. A deadline event has
+-- no new observation, so it ends the wait before inspecting stale data.
+abbrev pub decision : Bool → ℕ → ℕ → Bool → Bool → ℕ
+decision accepted baseline observed present expired =
+  cond accepted
+    (cond expired 4 (cond (ltb baseline observed) 1 (cond present 0 2)))
+    3
