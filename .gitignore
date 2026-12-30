@@ -1,0 +1,7 @@
+/bazel-*
+/MODULE.bazel.lock
+/node_modules/
+.env
+*.env
+*.log
+/.cache/

@@ -1,0 +1,211 @@
+//! Outbound BotAction constructors. Only serialize actions after any
+//! state-dependent checks (modal visibility, spellbook, etc.) have passed.
+#![dialect(Rust)]
+
+use chop::{needs_count, trade_button};
+
+// Keys and kind names are internal constants. All caller text is quoted.
+fn quote(value: &str) -> String {
+    let mut out = String::from("\"");
+    for c in value.chars() {
+        match c {
+            '"' => out.push_str("\\\""),
+            '\\' => out.push_str("\\\\"),
+            _ => {
+                if (c as u32) < 32 {
+                    out.push_str(&format!("\\u{:04x}", c as u32));
+                } else {
+                    out.push(c);
+                }
+            }
+        }
+    }
+    out.push('"');
+    out
+}
+
+/// Only the two chat actions are available to observers in the pinned gateway.
+pub struct Action {
+    body: String,
+    chat: bool,
+}
+
+impl Action {
+    fn new(kind: &str) -> Self {
+        let mut body = String::from("{\"reason\":\"SDK\",\"type\":");
+        body.push_str(&quote(kind));
+        Self { body, chat: kind == "say" || kind == "privateMessage" }
+    }
+
+    fn field(mut self, key: &str, value: &str) -> Self {
+        self.body.push_str(",\"");
+        self.body.push_str(key);
+        self.body.push_str("\":");
+        self.body.push_str(value);
+        self
+    }
+
+    fn num(self, key: &str, value: u32) -> Self {
+        self.field(key, &value.to_string())
+    }
+
+    fn optional(self, key: &str, value: Option<u32>) -> Self {
+        match value {
+            Some(n) => self.num(key, n),
+            None => self,
+        }
+    }
+
+    fn flag(self, key: &str, value: bool) -> Self {
+        self.field(key, if value { "true" } else { "false" })
+    }
+
+    fn tile(self, x: u32, z: u32) -> Self {
+        self.num("x", x).num("z", z)
+    }
+
+    fn slot_amount(self, slot: u32, amount: i32) -> Self {
+        self.num("slot", slot).field("amount", &amount.to_string())
+    }
+
+    pub fn json(mut self) -> String {
+        self.body.push('}');
+        self.body
+    }
+
+    pub fn request(self, username: &str, id: &str, timeout_ms: u32, observe: bool) -> Option<String> {
+        if id.is_empty() || timeout_ms == 0 || (observe && !self.chat) { return None; }
+        let mut out = String::from("{\"type\":\"sdk_action\",\"username\":");
+        out.push_str(&quote(username));
+        out.push_str(",\"actionId\":");
+        out.push_str(&quote(id));
+        out.push_str(",\"actionTimeoutMs\":");
+        out.push_str(&timeout_ms.to_string());
+        out.push_str(",\"action\":");
+        out.push_str(&self.json());
+        out.push('}');
+        Some(out)
+    }
+}
+
+pub fn none() -> Action { Action::new("none") }
+pub fn wait(ticks: u32) -> Action { Action::new("wait").num("ticks", ticks) }
+pub fn walk(x: u32, z: u32, running: bool) -> Action {
+    Action::new("walkTo").tile(x, z).flag("running", running)
+}
+pub fn talk_to_npc(index: u32) -> Action {
+    Action::new("talkToNpc").num("npcIndex", index)
+}
+pub fn interact_npc(index: u32, option: u32) -> Action {
+    Action::new("interactNpc").num("npcIndex", index).num("optionIndex", option)
+}
+pub fn interact_player(index: u32, option: u32, approach: Option<bool>) -> Action {
+    let action = Action::new("interactPlayer").num("playerIndex", index).num("optionIndex", option);
+    match approach {
+        Some(flag) => action.flag("approach", flag),
+        None => action,
+    }
+}
+pub fn interact_loc(x: u32, z: u32, id: u32, option: u32) -> Action {
+    Action::new("interactLoc").tile(x, z).num("locId", id).num("optionIndex", option)
+}
+pub fn pickup(x: u32, z: u32, id: u32) -> Action {
+    Action::new("pickupItem").tile(x, z).num("itemId", id)
+}
+pub fn interact_ground_item(x: u32, z: u32, id: u32, option: u32) -> Action {
+    Action::new("interactGroundItem").tile(x, z).num("itemId", id).num("optionIndex", option)
+}
+pub fn click_dialog(option: u32) -> Action {
+    Action::new("clickDialogOption").num("optionIndex", option)
+}
+pub fn guarded_dialog(option: u32, page: &str, component: u32) -> Action {
+    let mut guard = String::from("{\"pageId\":");
+    guard.push_str(&quote(page));
+    guard.push_str(",\"componentId\":");
+    guard.push_str(&component.to_string());
+    guard.push('}');
+    click_dialog(option).field("guard", &guard)
+}
+pub fn click_component(id: u32) -> Action {
+    Action::new("clickComponent").num("componentId", id)
+}
+pub fn click_option(id: u32, option: u32, slot: Option<u32>) -> Action {
+    Action::new("clickComponentWithOption").num("componentId", id)
+        .num("optionIndex", option).optional("slot", slot)
+}
+pub fn accept_design() -> Action { Action::new("acceptCharacterDesign") }
+pub fn randomize_design() -> Action { Action::new("randomizeCharacterDesign") }
+pub fn use_item(slot: u32, option: u32, interface: Option<u32>) -> Action {
+    Action::new("useInventoryItem").num("slot", slot).num("optionIndex", option)
+        .optional("interfaceId", interface)
+}
+pub fn use_equipment(slot: u32, option: u32) -> Action {
+    Action::new("useEquipmentItem").num("slot", slot).num("optionIndex", option)
+}
+pub fn drop_item(slot: u32) -> Action { Action::new("dropItem").num("slot", slot) }
+pub fn use_item_on_item(source: u32, target: u32) -> Action {
+    Action::new("useItemOnItem").num("sourceSlot", source).num("targetSlot", target)
+}
+pub fn use_item_on_loc(slot: u32, x: u32, z: u32, id: u32) -> Action {
+    Action::new("useItemOnLoc").num("itemSlot", slot).tile(x, z).num("locId", id)
+}
+pub fn use_item_on_npc(slot: u32, index: u32) -> Action {
+    Action::new("useItemOnNpc").num("itemSlot", slot).num("npcIndex", index)
+}
+pub fn shop_buy(slot: u32, amount: i32) -> Action { Action::new("shopBuy").slot_amount(slot, amount) }
+pub fn shop_sell(slot: u32, amount: i32) -> Action { Action::new("shopSell").slot_amount(slot, amount) }
+pub fn bank_deposit(slot: u32, amount: i32) -> Action { Action::new("bankDeposit").slot_amount(slot, amount) }
+pub fn bank_withdraw(slot: u32, amount: i32) -> Action { Action::new("bankWithdraw").slot_amount(slot, amount) }
+pub fn close_shop() -> Action { Action::new("closeShop") }
+pub fn close_modal() -> Action { Action::new("closeModal") }
+pub fn search_ge(query: &str) -> Action { Action::new("searchGE").field("query", &quote(query)) }
+pub fn submit_count(value: u32) -> Action { Action::new("submitCountDialog").num("value", value) }
+pub fn scan_locs(radius: Option<u32>) -> Action { Action::new("scanNearbyLocs").optional("radius", radius) }
+pub fn scan_ground(radius: Option<u32>) -> Action { Action::new("scanGroundItems").optional("radius", radius) }
+pub fn combat_style(style: u32) -> Action { Action::new("setCombatStyle").num("style", style) }
+pub fn special_attack(on: bool) -> Action { Action::new("setSpecialAttack").flag("on", on) }
+pub fn toggle_prayer(index: u32) -> Option<Action> {
+    if index > 14 { return None; }
+    Some(Action::new("togglePrayer").num("prayerIndex", index))
+}
+pub fn spell_on_npc(index: u32, spell: u32) -> Action {
+    Action::new("spellOnNpc").num("npcIndex", index).num("spellComponent", spell)
+}
+pub fn spell_on_player(index: u32, spell: u32) -> Action {
+    Action::new("spellOnPlayer").num("playerIndex", index).num("spellComponent", spell)
+}
+pub fn spell_on_item(slot: u32, spell: u32) -> Action {
+    Action::new("spellOnItem").num("slot", slot).num("spellComponent", spell)
+}
+pub fn spell_on_ground(x: u32, z: u32, id: u32, spell: u32) -> Action {
+    Action::new("spellOnGroundItem").tile(x, z).num("itemId", id).num("spellComponent", spell)
+}
+pub fn spell_on_loc(x: u16, z: u16, id: u16, spell: u16) -> Action {
+    Action::new("spellOnLoc").tile(x as u32, z as u32).num("locId", id as u32)
+        .num("spellComponent", spell as u32)
+}
+pub fn set_tab(index: u32) -> Action { Action::new("setTab").num("tabIndex", index) }
+pub fn say(text: &str) -> Action { Action::new("say").field("message", &quote(text)) }
+pub fn private_message(name: &str, text: &str) -> Action {
+    Action::new("privateMessage").field("targetName", &quote(name)).field("message", &quote(text))
+}
+
+/// A continuation is consumed exactly once, even when the first click fails.
+pub struct TradeClick {
+    button: u8,
+    count: u32,
+}
+
+impl TradeClick {
+    pub fn after(self, accepted: bool) -> Option<Action> {
+        if needs_count(accepted, self.button) { Some(submit_count(self.count)) } else { None }
+    }
+}
+
+pub fn trade_item(retract: bool, slot: u32, amount: i32) -> Option<(Action, TradeClick)> {
+    if amount < -1 || amount == 0 { return None; }
+    let count = if amount == -1 { 2147483647 } else { amount as u32 };
+    let button = trade_button(count as u64);
+    let component = if retract { 3415 } else { 3322 };
+    Some((click_option(component, button as u32, Some(slot)), TradeClick { button, count }))
+}

@@ -1,0 +1,1045 @@
+[
+  {
+    "name": "gain",
+    "initial": {
+      "inventory": [
+        {
+          "id": 1511,
+          "name": "Logs",
+          "count": 3,
+          "slot": 0
+        }
+      ],
+      "nearbyLocs": [
+        {
+          "id": 1276,
+          "x": 3200,
+          "z": 3201,
+          "name": "Tree"
+        }
+      ]
+    },
+    "reply": {
+      "success": true,
+      "message": "Dispatched"
+    },
+    "updates": [
+      {
+        "inventory": [
+          {
+            "id": 1511,
+            "name": "Logs",
+            "count": 4,
+            "slot": 0
+          }
+        ],
+        "nearbyLocs": [
+          {
+            "id": 1276,
+            "x": 3200,
+            "z": 3201,
+            "name": "Tree"
+          }
+        ]
+      }
+    ],
+    "action": {
+      "type": "interactLoc",
+      "x": 3200,
+      "z": 3201,
+      "locId": 1276,
+      "optionIndex": 1,
+      "reason": "SDK"
+    },
+    "observed": [
+      true
+    ],
+    "deadline": null,
+    "outcome": {
+      "success": true,
+      "logs": {
+        "id": 1511,
+        "name": "Logs",
+        "count": 4,
+        "slot": 0
+      },
+      "message": "Chopped Tree"
+    }
+  },
+  {
+    "name": "lost-tree",
+    "initial": {
+      "inventory": [
+        {
+          "id": 1511,
+          "name": "Logs",
+          "count": 3,
+          "slot": 0
+        }
+      ],
+      "nearbyLocs": [
+        {
+          "id": 1276,
+          "x": 3200,
+          "z": 3201,
+          "name": "Tree"
+        }
+      ]
+    },
+    "reply": {
+      "success": true,
+      "message": "Dispatched"
+    },
+    "updates": [
+      {
+        "inventory": [
+          {
+            "id": 1511,
+            "name": "Logs",
+            "count": 3,
+            "slot": 0
+          }
+        ],
+        "nearbyLocs": []
+      }
+    ],
+    "action": {
+      "type": "interactLoc",
+      "x": 3200,
+      "z": 3201,
+      "locId": 1276,
+      "optionIndex": 1,
+      "reason": "SDK"
+    },
+    "observed": [
+      true
+    ],
+    "deadline": null,
+    "outcome": {
+      "success": false,
+      "message": "Tree was felled by someone else"
+    }
+  },
+  {
+    "name": "simultaneous",
+    "initial": {
+      "inventory": [
+        {
+          "id": 1511,
+          "name": "Logs",
+          "count": 3,
+          "slot": 0
+        }
+      ],
+      "nearbyLocs": [
+        {
+          "id": 1276,
+          "x": 3200,
+          "z": 3201,
+          "name": "Tree"
+        }
+      ]
+    },
+    "reply": {
+      "success": true,
+      "message": "Dispatched"
+    },
+    "updates": [
+      {
+        "inventory": [
+          {
+            "id": 1511,
+            "name": "Logs",
+            "count": 4,
+            "slot": 0
+          }
+        ],
+        "nearbyLocs": []
+      }
+    ],
+    "action": {
+      "type": "interactLoc",
+      "x": 3200,
+      "z": 3201,
+      "locId": 1276,
+      "optionIndex": 1,
+      "reason": "SDK"
+    },
+    "observed": [
+      true
+    ],
+    "deadline": null,
+    "outcome": {
+      "success": true,
+      "logs": {
+        "id": 1511,
+        "name": "Logs",
+        "count": 4,
+        "slot": 0
+      },
+      "message": "Chopped Tree"
+    }
+  },
+  {
+    "name": "no-target",
+    "initial": {
+      "inventory": [
+        {
+          "id": 1511,
+          "name": "Logs",
+          "count": 3,
+          "slot": 0
+        }
+      ],
+      "nearbyLocs": [
+        {
+          "id": 1276,
+          "x": 3200,
+          "z": 3201,
+          "name": "Oak tree"
+        }
+      ]
+    },
+    "reply": null,
+    "updates": [],
+    "action": null,
+    "observed": [],
+    "deadline": null,
+    "outcome": {
+      "success": false,
+      "message": "No tree found"
+    }
+  },
+  {
+    "name": "refused",
+    "initial": {
+      "inventory": [
+        {
+          "id": 1511,
+          "name": "Logs",
+          "count": 3,
+          "slot": 0
+        }
+      ],
+      "nearbyLocs": [
+        {
+          "id": 1276,
+          "x": 3200,
+          "z": 3201,
+          "name": "Tree"
+        }
+      ]
+    },
+    "reply": {
+      "success": false,
+      "message": "Too far away"
+    },
+    "updates": [],
+    "action": {
+      "type": "interactLoc",
+      "x": 3200,
+      "z": 3201,
+      "locId": 1276,
+      "optionIndex": 1,
+      "reason": "SDK"
+    },
+    "observed": [],
+    "deadline": null,
+    "outcome": {
+      "success": false,
+      "message": "Too far away"
+    }
+  },
+  {
+    "name": "ack-only",
+    "initial": {
+      "inventory": [
+        {
+          "id": 1511,
+          "name": "Logs",
+          "count": 3,
+          "slot": 0
+        }
+      ],
+      "nearbyLocs": [
+        {
+          "id": 1276,
+          "x": 3200,
+          "z": 3201,
+          "name": "Tree"
+        }
+      ]
+    },
+    "reply": {
+      "success": true,
+      "message": "Dispatched"
+    },
+    "updates": [],
+    "action": {
+      "type": "interactLoc",
+      "x": 3200,
+      "z": 3201,
+      "locId": 1276,
+      "optionIndex": 1,
+      "reason": "SDK"
+    },
+    "observed": [],
+    "deadline": 30000,
+    "outcome": {
+      "success": false,
+      "message": "Timed out waiting for logs from tree chop"
+    }
+  },
+  {
+    "name": "deadline",
+    "initial": {
+      "inventory": [
+        {
+          "id": 1511,
+          "name": "Logs",
+          "count": 3,
+          "slot": 0
+        }
+      ],
+      "nearbyLocs": [
+        {
+          "id": 1276,
+          "x": 3200,
+          "z": 3201,
+          "name": "Tree"
+        }
+      ]
+    },
+    "reply": {
+      "success": true,
+      "message": "Dispatched"
+    },
+    "updates": [
+      {
+        "inventory": [
+          {
+            "id": 1511,
+            "name": "Logs",
+            "count": 3,
+            "slot": 0
+          }
+        ],
+        "nearbyLocs": [
+          {
+            "id": 1276,
+            "x": 3200,
+            "z": 3201,
+            "name": "Tree"
+          }
+        ]
+      },
+      {
+        "inventory": [
+          {
+            "id": 1511,
+            "name": "Logs",
+            "count": 2,
+            "slot": 0
+          }
+        ],
+        "nearbyLocs": [
+          {
+            "id": 1276,
+            "x": 3200,
+            "z": 3201,
+            "name": "Tree"
+          }
+        ]
+      }
+    ],
+    "action": {
+      "type": "interactLoc",
+      "x": 3200,
+      "z": 3201,
+      "locId": 1276,
+      "optionIndex": 1,
+      "reason": "SDK"
+    },
+    "observed": [
+      false,
+      false
+    ],
+    "deadline": 30000,
+    "outcome": {
+      "success": false,
+      "message": "Timed out waiting for logs from tree chop"
+    }
+  },
+  {
+    "name": "same-id-different-tile",
+    "initial": {
+      "inventory": [
+        {
+          "id": 1511,
+          "name": "Logs",
+          "count": 3,
+          "slot": 0
+        }
+      ],
+      "nearbyLocs": [
+        {
+          "id": 1276,
+          "x": 3200,
+          "z": 3201,
+          "name": "Tree"
+        }
+      ]
+    },
+    "reply": {
+      "success": true,
+      "message": "Dispatched"
+    },
+    "updates": [
+      {
+        "inventory": [
+          {
+            "id": 1511,
+            "name": "Logs",
+            "count": 3,
+            "slot": 0
+          }
+        ],
+        "nearbyLocs": [
+          {
+            "id": 1276,
+            "x": 3202,
+            "z": 3201,
+            "name": "Tree"
+          }
+        ]
+      }
+    ],
+    "action": {
+      "type": "interactLoc",
+      "x": 3200,
+      "z": 3201,
+      "locId": 1276,
+      "optionIndex": 1,
+      "reason": "SDK"
+    },
+    "observed": [
+      true
+    ],
+    "deadline": null,
+    "outcome": {
+      "success": false,
+      "message": "Tree was felled by someone else"
+    }
+  },
+  {
+    "name": "replacement",
+    "initial": {
+      "inventory": [
+        {
+          "id": 1511,
+          "name": "Logs",
+          "count": 3,
+          "slot": 0
+        }
+      ],
+      "nearbyLocs": [
+        {
+          "id": 1276,
+          "x": 3200,
+          "z": 3201,
+          "name": "Tree"
+        }
+      ]
+    },
+    "reply": {
+      "success": true,
+      "message": "Dispatched"
+    },
+    "updates": [
+      {
+        "inventory": [
+          {
+            "id": 1511,
+            "name": "Logs",
+            "count": 3,
+            "slot": 0
+          }
+        ],
+        "nearbyLocs": [
+          {
+            "id": 99,
+            "x": 3200,
+            "z": 3201,
+            "name": "Tree"
+          }
+        ]
+      }
+    ],
+    "action": {
+      "type": "interactLoc",
+      "x": 3200,
+      "z": 3201,
+      "locId": 1276,
+      "optionIndex": 1,
+      "reason": "SDK"
+    },
+    "observed": [
+      true
+    ],
+    "deadline": null,
+    "outcome": {
+      "success": false,
+      "message": "Tree was felled by someone else"
+    }
+  },
+  {
+    "name": "lost-before-gain",
+    "initial": {
+      "inventory": [
+        {
+          "id": 1511,
+          "name": "Logs",
+          "count": 3,
+          "slot": 0
+        }
+      ],
+      "nearbyLocs": [
+        {
+          "id": 1276,
+          "x": 3200,
+          "z": 3201,
+          "name": "Tree"
+        }
+      ]
+    },
+    "reply": {
+      "success": true,
+      "message": "Dispatched"
+    },
+    "updates": [
+      {
+        "inventory": [
+          {
+            "id": 1511,
+            "name": "Logs",
+            "count": 3,
+            "slot": 0
+          }
+        ],
+        "nearbyLocs": []
+      },
+      {
+        "inventory": [
+          {
+            "id": 1511,
+            "name": "Logs",
+            "count": 4,
+            "slot": 0
+          }
+        ],
+        "nearbyLocs": [
+          {
+            "id": 1276,
+            "x": 3200,
+            "z": 3201,
+            "name": "Tree"
+          }
+        ]
+      }
+    ],
+    "action": {
+      "type": "interactLoc",
+      "x": 3200,
+      "z": 3201,
+      "locId": 1276,
+      "optionIndex": 1,
+      "reason": "SDK"
+    },
+    "observed": [
+      true
+    ],
+    "deadline": null,
+    "outcome": {
+      "success": false,
+      "message": "Tree was felled by someone else"
+    }
+  },
+  {
+    "name": "zero-to-one",
+    "initial": {
+      "inventory": [],
+      "nearbyLocs": [
+        {
+          "id": 1276,
+          "x": 3200,
+          "z": 3201,
+          "name": "Tree"
+        }
+      ]
+    },
+    "reply": {
+      "success": true,
+      "message": "Dispatched"
+    },
+    "updates": [
+      {
+        "inventory": [
+          {
+            "id": 1511,
+            "name": "Logs",
+            "count": 1,
+            "slot": 0
+          }
+        ],
+        "nearbyLocs": [
+          {
+            "id": 1276,
+            "x": 3200,
+            "z": 3201,
+            "name": "Tree"
+          }
+        ]
+      }
+    ],
+    "action": {
+      "type": "interactLoc",
+      "x": 3200,
+      "z": 3201,
+      "locId": 1276,
+      "optionIndex": 1,
+      "reason": "SDK"
+    },
+    "observed": [
+      true
+    ],
+    "deadline": null,
+    "outcome": {
+      "success": true,
+      "logs": {
+        "id": 1511,
+        "name": "Logs",
+        "count": 1,
+        "slot": 0
+      },
+      "message": "Chopped Tree"
+    }
+  },
+  {
+    "name": "sparse-slot",
+    "initial": {
+      "inventory": [],
+      "nearbyLocs": [
+        {
+          "id": 1276,
+          "x": 3200,
+          "z": 3201,
+          "name": "Tree"
+        }
+      ]
+    },
+    "reply": {
+      "success": true,
+      "message": "Dispatched"
+    },
+    "updates": [
+      {
+        "inventory": [
+          {
+            "id": 1511,
+            "name": "Oak logs",
+            "count": 1,
+            "slot": 27
+          },
+          {
+            "id": 1511,
+            "name": "Logs",
+            "count": 1,
+            "slot": 6
+          }
+        ],
+        "nearbyLocs": [
+          {
+            "id": 1276,
+            "x": 3200,
+            "z": 3201,
+            "name": "Tree"
+          }
+        ]
+      }
+    ],
+    "action": {
+      "type": "interactLoc",
+      "x": 3200,
+      "z": 3201,
+      "locId": 1276,
+      "optionIndex": 1,
+      "reason": "SDK"
+    },
+    "observed": [
+      true
+    ],
+    "deadline": null,
+    "outcome": {
+      "success": true,
+      "logs": {
+        "id": 1511,
+        "name": "Oak logs",
+        "count": 1,
+        "slot": 27
+      },
+      "message": "Chopped Tree"
+    }
+  },
+  {
+    "name": "prefer-reachable",
+    "initial": {
+      "inventory": [
+        {
+          "id": 1511,
+          "name": "Logs",
+          "count": 3,
+          "slot": 0
+        }
+      ],
+      "nearbyLocs": [
+        {
+          "id": 1276,
+          "x": 3200,
+          "z": 3201,
+          "name": "Tree",
+          "reachable": false
+        },
+        {
+          "id": 1276,
+          "x": 3202,
+          "z": 3201,
+          "name": "Tree"
+        }
+      ]
+    },
+    "reply": {
+      "success": true,
+      "message": "Dispatched"
+    },
+    "updates": [
+      {
+        "inventory": [
+          {
+            "id": 1511,
+            "name": "Logs",
+            "count": 4,
+            "slot": 0
+          }
+        ],
+        "nearbyLocs": [
+          {
+            "id": 1276,
+            "x": 3202,
+            "z": 3201,
+            "name": "Tree"
+          }
+        ]
+      }
+    ],
+    "action": {
+      "type": "interactLoc",
+      "x": 3202,
+      "z": 3201,
+      "locId": 1276,
+      "optionIndex": 1,
+      "reason": "SDK"
+    },
+    "observed": [
+      true
+    ],
+    "deadline": null,
+    "outcome": {
+      "success": true,
+      "logs": {
+        "id": 1511,
+        "name": "Logs",
+        "count": 4,
+        "slot": 0
+      },
+      "message": "Chopped Tree"
+    }
+  },
+  {
+    "name": "fallback-unreachable",
+    "initial": {
+      "inventory": [
+        {
+          "id": 1511,
+          "name": "Logs",
+          "count": 3,
+          "slot": 0
+        }
+      ],
+      "nearbyLocs": [
+        {
+          "id": 1276,
+          "x": 3200,
+          "z": 3201,
+          "name": "Tree",
+          "reachable": false
+        }
+      ]
+    },
+    "reply": {
+      "success": false,
+      "message": "Too far away"
+    },
+    "updates": [],
+    "action": {
+      "type": "interactLoc",
+      "x": 3200,
+      "z": 3201,
+      "locId": 1276,
+      "optionIndex": 1,
+      "reason": "SDK"
+    },
+    "observed": [],
+    "deadline": null,
+    "outcome": {
+      "success": false,
+      "message": "Too far away"
+    }
+  },
+  {
+    "name": "case-stack-and-slots",
+    "initial": {
+      "inventory": [
+        {
+          "id": 1511,
+          "name": "Logs",
+          "count": 2,
+          "slot": 0
+        },
+        {
+          "id": 1511,
+          "name": "Oak LOGS",
+          "count": 1,
+          "slot": 1
+        }
+      ],
+      "nearbyLocs": [
+        {
+          "id": 1276,
+          "x": 3200,
+          "z": 3201,
+          "name": "Tree"
+        }
+      ]
+    },
+    "reply": {
+      "success": true,
+      "message": "Dispatched"
+    },
+    "updates": [
+      {
+        "inventory": [
+          {
+            "id": 1511,
+            "name": "Logs",
+            "count": 3,
+            "slot": 0
+          },
+          {
+            "id": 995,
+            "name": "Coins",
+            "count": 99,
+            "slot": 1
+          }
+        ],
+        "nearbyLocs": [
+          {
+            "id": 1276,
+            "x": 3200,
+            "z": 3201,
+            "name": "Tree"
+          }
+        ]
+      },
+      {
+        "inventory": [
+          {
+            "id": 1511,
+            "name": "Willow logs",
+            "count": 4,
+            "slot": 0
+          }
+        ],
+        "nearbyLocs": [
+          {
+            "id": 1276,
+            "x": 3200,
+            "z": 3201,
+            "name": "Tree"
+          }
+        ]
+      }
+    ],
+    "action": {
+      "type": "interactLoc",
+      "x": 3200,
+      "z": 3201,
+      "locId": 1276,
+      "optionIndex": 1,
+      "reason": "SDK"
+    },
+    "observed": [
+      false,
+      true
+    ],
+    "deadline": null,
+    "outcome": {
+      "success": true,
+      "logs": {
+        "id": 1511,
+        "name": "Willow logs",
+        "count": 4,
+        "slot": 0
+      },
+      "message": "Chopped Tree"
+    }
+  },
+  {
+    "name": "stack-decrease",
+    "initial": {
+      "inventory": [
+        {
+          "id": 1511,
+          "name": "Logs",
+          "count": 3,
+          "slot": 0
+        }
+      ],
+      "nearbyLocs": [
+        {
+          "id": 1276,
+          "x": 3200,
+          "z": 3201,
+          "name": "Tree"
+        }
+      ]
+    },
+    "reply": {
+      "success": true,
+      "message": "Dispatched"
+    },
+    "updates": [
+      {
+        "inventory": [
+          {
+            "id": 1511,
+            "name": "Logs",
+            "count": 2,
+            "slot": 0
+          }
+        ],
+        "nearbyLocs": []
+      }
+    ],
+    "action": {
+      "type": "interactLoc",
+      "x": 3200,
+      "z": 3201,
+      "locId": 1276,
+      "optionIndex": 1,
+      "reason": "SDK"
+    },
+    "observed": [
+      true
+    ],
+    "deadline": null,
+    "outcome": {
+      "success": false,
+      "message": "Tree was felled by someone else"
+    }
+  },
+  {
+    "name": "large-stacks",
+    "initial": {
+      "inventory": [
+        {
+          "id": 1511,
+          "name": "Logs",
+          "count": 2147483647,
+          "slot": 0
+        },
+        {
+          "id": 1511,
+          "name": "Logs",
+          "count": 2147483647,
+          "slot": 1
+        }
+      ],
+      "nearbyLocs": [
+        {
+          "id": 1276,
+          "x": 3200,
+          "z": 3201,
+          "name": "Tree"
+        }
+      ]
+    },
+    "reply": {
+      "success": true,
+      "message": "Dispatched"
+    },
+    "updates": [
+      {
+        "inventory": [
+          {
+            "id": 1511,
+            "name": "Logs",
+            "count": 2147483647,
+            "slot": 0
+          },
+          {
+            "id": 1511,
+            "name": "Logs",
+            "count": 2147483647,
+            "slot": 1
+          },
+          {
+            "id": 1511,
+            "name": "Logs",
+            "count": 2,
+            "slot": 2
+          }
+        ],
+        "nearbyLocs": [
+          {
+            "id": 1276,
+            "x": 3200,
+            "z": 3201,
+            "name": "Tree"
+          }
+        ]
+      }
+    ],
+    "action": {
+      "type": "interactLoc",
+      "x": 3200,
+      "z": 3201,
+      "locId": 1276,
+      "optionIndex": 1,
+      "reason": "SDK"
+    },
+    "observed": [
+      true
+    ],
+    "deadline": null,
+    "outcome": {
+      "success": true,
+      "logs": {
+        "id": 1511,
+        "name": "Logs",
+        "count": 2147483647,
+        "slot": 0
+      },
+      "message": "Chopped Tree"
+    }
+  }
+]

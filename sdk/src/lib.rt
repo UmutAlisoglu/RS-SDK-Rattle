@@ -1,0 +1,97 @@
+//! Pure action decisions. No transport, wall clock or game state access.
+pub const WAIT: u8 = 0;
+pub const GAINED: u8 = 1;
+pub const LOST: u8 = 2;
+pub const REJECTED: u8 = 3;
+pub const TIMED_OUT: u8 = 4;
+
+/// The gateway reports a character cap, but the client also limits WordPack
+/// output to 240 bytes. Each input unit costs one or two half-bytes.
+#[total]
+pub fn chat_fits(units: u64, nibbles: u64, limit: u64) -> bool
+    ensures model { result ≡ specs.fits units nibbles limit }
+    ensures bounded { result ≡ true → (units ≤ limit) × (nibbles ≤ 480) }
+{
+    if units > limit { return false; }
+    nibbles <= 480
+}
+
+/// Signed sentinel handling belongs to the wire adapter. Non-negative
+/// quantities at or above the client's signed maximum mean "all".
+#[total]
+pub fn trade_button(amount: u64) -> u8
+    ensures model { result ≡ specs.trade amount }
+    ensures all { result ≡ 4 → 2147483647 ≤ amount }
+    ensures custom { result ≡ 5 → (0 < amount) × (amount < 2147483647) }
+{
+    if amount == 0 { return 0; }
+    if amount == 1 { return 1; }
+    if amount == 5 { return 2; }
+    if amount == 10 { return 3; }
+    if amount >= 2147483647 { return 4; }
+    5
+}
+
+#[total]
+pub fn needs_count(accepted: bool, button: u8) -> bool
+    ensures model { result ≡ specs.followup accepted button }
+    ensures safe { result ≡ true → (accepted ≡ true) × (button ≡ 5) }
+{
+    if !accepted { return false; }
+    button == 5
+}
+
+#[test]
+fn quantities() {
+    assert!(trade_button(0) == 0);
+    assert!(trade_button(10) == 3);
+    assert!(trade_button(2147483647) == 4);
+    assert!(needs_count(true, trade_button(27)));
+    assert!(!needs_count(false, trade_button(27)));
+    assert!(!needs_count(true, trade_button(5)));
+}
+
+/// A reply can consume only a still pending request in this session.
+/// The caller clears pending on the first match and must not reuse IDs.
+#[total]
+pub fn matches_reply(pending: bool, session: u64, expected: u64, source: u64, received: u64) -> bool
+    ensures model { result ≡ specs.reply pending session expected source received }
+    ensures valid { result ≡ true → (pending ≡ true) × (session ≡ source) × (expected ≡ received) }
+    ensures match_ok { pending ≡ true → session ≡ source → expected ≡ received → result ≡ true }
+{
+    if !pending { return false; }
+    if session != source { return false; }
+    expected == received
+}
+
+/// Call after dispatch. An acknowledgment is evaluated against the current
+/// inventory. Later calls supply each new observation or one deadline event.
+#[total]
+pub fn decide(accepted: bool, baseline: u64, observed: u64, present: bool, expired: bool) -> u8
+    ensures model { result ≡ specs.decision accepted baseline observed present expired }
+    ensures sound { result ≡ 1 → (accepted ≡ true) × (baseline < observed) }
+    ensures gain { accepted ≡ true → expired ≡ false → baseline < observed → result ≡ 1 }
+{
+    if !accepted { return REJECTED; }
+    if expired { return TIMED_OUT; }
+    if observed > baseline { return GAINED; }
+    if !present { return LOST; }
+    WAIT
+}
+
+#[test]
+fn effects() {
+    assert!(decide(true, 3, 3, true, false) == WAIT);
+    assert!(decide(true, 3, 3, false, false) == LOST);
+    assert!(decide(true, 3, 4, false, false) == GAINED);
+    assert!(decide(false, 3, 4, false, false) == REJECTED);
+    assert!(decide(true, 3, 3, true, true) == TIMED_OUT);
+}
+
+#[test]
+fn correlation() {
+    assert!(matches_reply(true, 1, 5, 1, 5));
+    assert!(!matches_reply(true, 1, 5, 1, 6));
+    assert!(!matches_reply(true, 2, 5, 1, 5));
+    assert!(!matches_reply(false, 1, 5, 1, 5));
+}

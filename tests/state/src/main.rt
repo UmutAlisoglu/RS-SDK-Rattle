@@ -1,0 +1,116 @@
+#![dialect(Rust)]
+
+use state::{Condition, Item, Location, Npc, Poll, Skill, Wait, World};
+
+fn item(slot: u32, name: &str, count: u32) -> Item {
+    Item { slot, count, name: name.to_string() }
+}
+
+fn npc(index: u32, name: &str, reachable: bool) -> Npc {
+    Npc { index, name: name.to_string(), reachable }
+}
+
+fn full() -> World {
+    let mut w = World::empty();
+    w.tick = 10;
+    w.player = Some((1, 2));
+    w.inventory = vec![item(27, "Oak logs", 2), item(7, "Logs", 3), item(12, "Logs", 99)];
+    w.equipment = vec![item(4, "Chainmail", 1)];
+    w.bank = vec![item(300, "Logs", 939)];
+    w.bank_open = true;
+    w.dialog_open = true;
+    w.skills = vec![
+        Skill { name: "Hitpoints".to_string(), experience: 0, base_level: 10 },
+        Skill { name: "Mining".to_string(), experience: 12000, base_level: 25 },
+    ];
+    w.prayers = vec![true, false, true];
+    w.npcs = vec![npc(7, "Man", false), npc(3, "Guardsman", true), npc(45, "Woman", true)];
+    w.locations = vec![
+        Location { id: 7, x: 1, z: 2, name: "Tree".to_string(), reachable: true },
+        Location { id: 8, x: 1, z: 3, name: "Tree".to_string(), reachable: true },
+    ];
+    w
+}
+
+fn value(v: Option<u32>) {
+    match v {
+        Some(n) => println!("{}", n),
+        None => println!("null"),
+    }
+}
+
+fn show(w: &World) {
+    println!("{}", w.inventory.len());
+    value(w.inventory_item(0).map(|i| i.slot));
+    value(w.inventory_item(7).map(|i| i.count));
+    value(w.find_inventory("LOGS").map(|i| i.slot));
+    println!("{}", w.count_inventory("Logs"));
+    println!("{}", w.equipment.len());
+    value(w.equipment_item(4).map(|i| i.count));
+    value(w.find_equipment("chain").map(|i| i.slot));
+    println!("{}", w.bank.len());
+    println!("{}", w.bank_open);
+    value(w.bank_item(300).map(|i| i.count));
+    value(w.find_bank("LOG").map(|i| i.slot));
+    println!("{}", w.skills.len());
+    value(w.skill(" HP ").map(|s| s.base_level));
+    value(w.xp("hitpoint"));
+    value(w.xp("MINING"));
+    value(w.xp("unknown"));
+    println!("{}", w.npcs.len());
+    value(w.npc(7).map(|n| n.index));
+    value(w.find_npc("Man", false, false).map(|n| n.index));
+    value(w.find_npc("Man", true, true).map(|n| n.index));
+    println!("{}", w.locations.len());
+    value(w.location(1, 2, 7).map(|loc| loc.id));
+    value(w.location(1, 3, 7).map(|loc| loc.id));
+    println!("{}", w.prayer_active(2));
+    println!("{}", w.prayer_active(5));
+    println!("{}", w.prayer_active(0));
+}
+
+fn observe(condition: Condition, initial: Option<&World>, updates: &[World]) {
+    let mut wait = Wait::new(condition, None);
+    let mut result = wait.poll(initial);
+    let mut used = 0;
+    loop {
+        match result {
+            Poll::Arm(ms) => println!("timeout {}", ms),
+            Poll::Keep => {}
+            Poll::Done(n) => { println!("{} {}", used, n); return; }
+            Poll::Empty => { println!("{} ok", used); return; }
+            Poll::MissingPlayer => { println!("{} No player state", used); return; }
+            Poll::MissingState => { println!("{} waitForTicks: no state available", used); return; }
+        }
+        if used == updates.len() { println!("{} deadline", used); return; }
+        result = wait.poll(Some(&updates[used]));
+        used += 1;
+    }
+}
+
+fn main() {
+    show(&World::empty());
+    let mut w = full();
+    show(&w);
+    w.bank_open = false;
+    show(&w);
+    let initial = Some(&w);
+    let mut next = full();
+    next.tick = 11;
+    let mut end = full();
+    end.tick = 12;
+    observe(Condition::Ticks(0), initial, &[]);
+    observe(Condition::Ticks(2), initial, &[full(), next, end]);
+    observe(Condition::Ticks(1), initial, &[full()]);
+    observe(Condition::Ticks(1), None, &[]);
+    let mut gained = full();
+    gained.skills[1].base_level = 26;
+    observe(Condition::SkillLevel("Mining".to_string(), 26), initial, &[full(), gained]);
+    observe(Condition::Inventory("logs".to_string()), initial, &[]);
+    observe(Condition::DialogClosed, initial, &[full(), World::empty()]);
+    let mut moved = full();
+    moved.player = Some((2, 2));
+    observe(Condition::Idle, initial, &[World::empty(), moved, full()]);
+    observe(Condition::Idle, initial, &[full()]);
+    observe(Condition::Idle, None, &[]);
+}

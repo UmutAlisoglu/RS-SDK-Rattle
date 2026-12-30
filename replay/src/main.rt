@@ -1,0 +1,137 @@
+//! One finite, trusted local replay per invocation. Each field occupies
+//! one LF-terminated line. The adapter rejects embedded line breaks.
+#![dialect(Rust)]
+
+use chop::{decide, matches_reply, GAINED, LOST, REJECTED, TIMED_OUT, WAIT};
+
+use state::{Item, Location, World};
+
+struct Input;
+
+impl Input {
+    fn next(&mut self) -> Option<String> {
+        let mut line = String::new();
+        if std::io::stdin().read_line(&mut line).unwrap() == 0 { return None; }
+        assert!(line.len() <= 1025 && line.pop() == Some('\n'));
+        Some(line)
+    }
+}
+
+fn number(args: &mut Input) -> u32 {
+    args.next().unwrap().parse::<u32>().unwrap()
+}
+
+// A snapshot encodes inventory length, (slot, name, quantity) triples, location
+// length, then (id, x, z, name, reachable) tuples.
+fn snapshot(args: &mut Input) -> World {
+    let count = number(args);
+    assert!(count <= 28);
+    let mut world = World::empty();
+    for _ in 0..count {
+        let slot = number(args);
+        let name = args.next().unwrap();
+        world.inventory.push(Item { slot, name, count: number(args) });
+    }
+    let size = number(args);
+    assert!(size <= 4096);
+    for _ in 0..size {
+        world.locations.push(Location {
+            id: number(args),
+            x: number(args),
+            z: number(args),
+            name: args.next().unwrap(),
+            reachable: number(args) != 0,
+        });
+    }
+    world
+}
+
+fn observe(world: &World, tree: &Location) -> (u64, bool, Option<u32>) {
+    let present = world.location(tree.x, tree.z, tree.id).is_some();
+    (world.count_inventory("logs"), present, world.first_inventory("logs").map(|item| item.slot))
+}
+
+fn main() {
+    let mut args = Input;
+    let session = number(&mut args) as u64;
+    let id = number(&mut args) as u64;
+    let username = args.next().unwrap();
+    let initial = snapshot(&mut args);
+    let tree = match initial.plain_tree() {
+        Some(loc) => loc,
+        None => {
+            println!("failure No tree found");
+            return;
+        }
+    };
+    let action = wire::interact_loc(tree.x, tree.z, tree.id, 1);
+    println!("{}", action.request(&username, &id.to_string(), 60000, false).unwrap());
+    let mut pending = true;
+    let mut current = observe(&initial, tree);
+    let baseline = current.0;
+    while let Some(event) = args.next() {
+        let mut accepted = true;
+        let mut reason = String::new();
+        let mut expired = false;
+        match event.as_str() {
+            "reply" => {
+                let source = number(&mut args) as u64;
+                let raw_id = args.next().unwrap();
+                let received = raw_id.parse::<u64>();
+                let ok = number(&mut args) != 0;
+                reason = args.next().unwrap();
+                if raw_id != id.to_string() || !matches_reply(pending, session, id, source, received.unwrap()) {
+                    println!("ignored");
+                    continue;
+                }
+                pending = false;
+                accepted = ok;
+            }
+            "state" => {
+                let world = snapshot(&mut args);
+                current = observe(&world, tree);
+                if pending { continue; }
+            }
+            "deadline" => {
+                assert!(!pending);
+                expired = true;
+            }
+            "dispatch_deadline" => {
+                if pending {
+                    println!("failure Action timed out: interactLoc");
+                    return;
+                }
+                continue;
+            }
+            _ => panic!("unknown replay event"),
+        }
+        let status = decide(accepted, baseline, current.0, current.1, expired);
+        match status {
+            WAIT => {
+                if event == "reply" {
+                    println!("wait 30000");
+                } else {
+                    println!("wait");
+                }
+            }
+            REJECTED => {
+                println!("failure {}", reason);
+                return;
+            }
+            GAINED => {
+                println!("success {} Chopped {}", current.2.unwrap(), tree.name);
+                return;
+            }
+            LOST => {
+                println!("failure {} was felled by someone else", tree.name);
+                return;
+            }
+            TIMED_OUT => {
+                println!("failure Timed out waiting for logs from tree chop");
+                return;
+            }
+            _ => panic!("unexpected status"),
+        }
+    }
+    panic!("incomplete replay");
+}

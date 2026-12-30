@@ -1,0 +1,21 @@
+name: Checked Rattle build
+on: workflow_dispatch
+permissions:
+  contents: read
+
+jobs:
+  proofs:
+    # Manually provision an isolated trusted runner with the pinned compiler.
+    if: github.ref == 'refs/heads/main'
+    runs-on: [self-hosted, linux, x64, rattle]
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          path: project
+          persist-credentials: false
+      - name: Use prebuilt pinned checkout on this runner
+        run: ln -s "$RATTLE_CHECKOUT" rattle
+      - name: Check proofs, run tests and compare traces
+        working-directory: project
+        run: bash tools/check.sh

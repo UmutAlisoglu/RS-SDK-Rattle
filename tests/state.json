@@ -1,0 +1,166 @@
+{
+  "projections": [
+    [
+      0,
+      null,
+      null,
+      null,
+      0,
+      0,
+      null,
+      null,
+      0,
+      false,
+      null,
+      null,
+      0,
+      null,
+      null,
+      null,
+      null,
+      0,
+      null,
+      null,
+      null,
+      0,
+      null,
+      null,
+      false,
+      false,
+      false
+    ],
+    [
+      3,
+      null,
+      3,
+      7,
+      104,
+      1,
+      1,
+      4,
+      1,
+      true,
+      939,
+      300,
+      2,
+      10,
+      0,
+      12000,
+      null,
+      3,
+      7,
+      45,
+      null,
+      2,
+      7,
+      null,
+      true,
+      false,
+      true
+    ],
+    [
+      3,
+      null,
+      3,
+      7,
+      104,
+      1,
+      1,
+      4,
+      1,
+      false,
+      null,
+      null,
+      2,
+      10,
+      0,
+      12000,
+      null,
+      3,
+      7,
+      45,
+      null,
+      2,
+      7,
+      null,
+      true,
+      false,
+      true
+    ]
+  ],
+  "waits": [
+    {
+      "method": "waitForTicks",
+      "consumed": 0,
+      "timeouts": [],
+      "result": 10
+    },
+    {
+      "method": "waitForTicks",
+      "consumed": 3,
+      "timeouts": [
+        7000
+      ],
+      "result": 12
+    },
+    {
+      "method": "waitForTicks",
+      "consumed": 1,
+      "timeouts": [
+        6000
+      ],
+      "result": "deadline"
+    },
+    {
+      "method": "waitForTicks",
+      "consumed": 0,
+      "timeouts": [],
+      "result": "waitForTicks: no state available"
+    },
+    {
+      "method": "waitForSkillLevel",
+      "consumed": 2,
+      "timeouts": [
+        60000
+      ],
+      "result": 26
+    },
+    {
+      "method": "waitForInventoryItem",
+      "consumed": 0,
+      "timeouts": [],
+      "result": 27
+    },
+    {
+      "method": "waitForDialogClose",
+      "consumed": 2,
+      "timeouts": [
+        30000
+      ],
+      "result": "ok"
+    },
+    {
+      "method": "waitForIdle",
+      "consumed": 3,
+      "timeouts": [
+        10000,
+        10000
+      ],
+      "result": "ok"
+    },
+    {
+      "method": "waitForIdle",
+      "consumed": 1,
+      "timeouts": [
+        10000
+      ],
+      "result": "ok"
+    },
+    {
+      "method": "waitForIdle",
+      "consumed": 0,
+      "timeouts": [],
+      "result": "No player state"
+    }
+  ]
+}

@@ -1,0 +1,77 @@
+#![dialect(Rust)]
+
+use chat::{chunks, plan, History, Message, Step, PLAYER_TYPES};
+
+fn message(text: &str, sender: &str, kind: u32, own: bool, tick: u64, id: Option<u64>) -> Message {
+    Message { text: text.to_string(), sender: sender.to_string(), kind, from_self: own, tick, observation_id: id }
+}
+
+fn batch(count: usize) -> Vec<Message> {
+    let mut items = vec![
+        message("one", "Alice A", 2, false, 15, Some(17)),
+        message("two", "", 0, false, 15, Some(17)),
+        message("three", "Me", 6, true, 15, Some(17)),
+        message("four", "Bob", 3, false, 15, Some(18)),
+    ];
+    items.truncate(count);
+    items
+}
+
+fn print_rows(rows: Vec<&Message>) {
+    for row in rows { println!("{}", row.text); }
+    println!("-");
+}
+
+fn observe(h: &mut History, snapshot: Vec<Message>) {
+    h.record(snapshot);
+    print_rows(h.recent(&PLAYER_TYPES, false, 20));
+    print_rows(h.unread(&PLAYER_TYPES, false));
+    print_rows(h.unread(&PLAYER_TYPES, false));
+    print_rows(h.recent(&PLAYER_TYPES, true, 2));
+    print_rows(h.from_sender("alice_a", 20));
+    print_rows(h.recent(&[0], false, 20));
+}
+
+fn main() {
+    // Each argument pair is a user cap followed by arbitrary UTF-8 input.
+    let mut args = std::env::args();
+    let _ = args.next();
+    while let Some(limit) = args.next() {
+        let text = args.next().unwrap();
+        let parts = chunks(&text, limit.parse::<u32>().unwrap()).unwrap();
+        println!("{}", parts.len());
+        for part in parts { println!("{}", part); }
+    }
+    assert!(chunks("a", 0).is_none());
+    assert!(chunks("🌳", 1).is_none());
+    let mut h = History::new();
+    observe(&mut h, batch(2));
+    observe(&mut h, batch(2));
+    observe(&mut h, batch(4));
+    observe(&mut h, Vec::new());
+    for _ in 0..2 {
+        observe(&mut h, vec![message("five", "Alice A", 1, false, 1, None)]);
+    }
+    assert!(h.seen == 5);
+    let mut overflow = Vec::new();
+    for tick in 2..510 { overflow.push(message("more", "Bob", 2, false, tick, None)); }
+    h.record(overflow);
+    assert!(h.seen == 513);
+    assert!(h.unread(&PLAYER_TYPES, false).len() == 500);
+    assert!(h.unread(&PLAYER_TYPES, false).is_empty());
+
+    for step in plan("one two oak", None, 4, 10, 2, false).unwrap() {
+        if let Step::Dispatch(action) = step { println!("{}", action.json()); }
+    }
+    for step in plan("one two oak", Some("Bob"), 4, 4, 0, false).unwrap() {
+        if let Step::Dispatch(action) = step { println!("{}", action.json()); }
+    }
+    let mut elapsed = 0;
+    for step in plan("one two oak", None, 4, 4, 2, true).unwrap() {
+        match step {
+            Step::Dispatch(a) => assert!(a.request("u", "id", 1, true).is_some()),
+            Step::DelayMs(ms) => elapsed += ms,
+        }
+    }
+    assert!(elapsed == 2400);
+}
